@@ -7,7 +7,7 @@
 |---|---|
 | Runtime | **Bun** |
 | Language | **TypeScript** (strict, no `any`) |
-| UI | **SolidJS** |
+| UI | **SolidJS 2** (`solid-js` + `@solidjs/web`, compiled by `@solidjs/vite-plugin`) |
 | Public/SEO pages (landing, blog) | **SolidStart** (SSR) — SEO only |
 | Logged-in app (account, armory, AH) | **SPA** (Solid + Vite + `@solidjs/router`) |
 | Server state | **TanStack Solid Query** |

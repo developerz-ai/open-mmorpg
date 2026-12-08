@@ -1,9 +1,10 @@
 import { Alert, Button, Card, type Column, Spinner, Table } from '@omm/ui';
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { createSignal, Match, Show, Switch } from 'solid-js';
 import type { ShopItem } from '../lib/cashShop.ts';
 import { errorKey } from '../lib/errors.ts';
 import { t } from '../lib/i18n.ts';
+import { settledData } from '../queries/settled.ts';
 import { useBuyShopItem, useShopCategories, useShopItems } from '../queries/useCashShop.ts';
 
 /** Cash shop — featured items, categories, currency display, and purchase. */
@@ -67,13 +68,12 @@ export default function CashShop(): JSX.Element {
         </Show>
 
         {/* Categories */}
-        <Show when={categories.data} fallback={<Spinner label={t('common.loading')} />}>
+        <Show when={settledData(categories)} fallback={<Spinner label={t('common.loading')} />}>
           {(cats) => (
             <div class="toolbar">
               <button
                 type="button"
-                class="chip"
-                classList={{ active: category() === '' }}
+                class={['chip', { active: category() === '' }]}
                 onClick={() => setCategory('')}
               >
                 {t('cashShop.allCategories')}
@@ -81,8 +81,7 @@ export default function CashShop(): JSX.Element {
               {cats().map((c) => (
                 <button
                   type="button"
-                  class="chip"
-                  classList={{ active: category() === c }}
+                  class={['chip', { active: category() === c }]}
                   onClick={() => setCategory(c)}
                 >
                   {t(`cashShop.category.${c}`)}

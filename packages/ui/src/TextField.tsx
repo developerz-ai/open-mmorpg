@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js';
-import { Show, splitProps } from 'solid-js';
-import { cx } from './cx.ts';
+import type { JSX } from '@solidjs/web';
+import { omit, Show } from 'solid-js';
 
 export interface TextFieldProps extends JSX.InputHTMLAttributes<HTMLInputElement> {
   /** Field id — ties the label to the input for a11y. */
@@ -16,23 +15,23 @@ export interface TextFieldProps extends JSX.InputHTMLAttributes<HTMLInputElement
  * to the input, the error is announced, and the value/handlers pass through.
  */
 export function TextField(props: TextFieldProps): JSX.Element {
-  const [local, rest] = splitProps(props, ['id', 'label', 'error', 'class']);
-  const errorId = (): string => `${local.id}-error`;
+  const rest = omit(props, 'id', 'label', 'error', 'class');
+  const errorId = (): string => `${props.id}-error`;
   return (
-    <div class={cx('field', local.class)}>
-      <label class="field__label" for={local.id}>
-        {local.label}
+    <div class={['field', props.class]}>
+      <label class="field__label" for={props.id}>
+        {props.label}
       </label>
       <input
-        id={local.id}
+        id={props.id}
         class="input"
-        aria-invalid={local.error ? 'true' : undefined}
-        aria-describedby={local.error ? errorId() : undefined}
+        aria-invalid={props.error ? 'true' : undefined}
+        aria-describedby={props.error ? errorId() : undefined}
         {...rest}
       />
-      <Show when={local.error}>
+      <Show when={props.error}>
         <span id={errorId()} class="field__error">
-          {local.error}
+          {props.error}
         </span>
       </Show>
     </div>

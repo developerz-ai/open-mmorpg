@@ -1,5 +1,5 @@
 import { Alert, Button, Card, TextField } from '@omm/ui';
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import type { Account } from '../lib/auth.ts';
 import { authMessageKey } from '../lib/auth.ts';
@@ -16,9 +16,10 @@ export function ProfileSettingsForm(props: { account: Account }): JSX.Element {
   const saveProfile = (e: Event): void => {
     e.preventDefault();
     setProfileSaved(false);
-    profile.mutate(
-      { displayName: displayName().trim(), email: email().trim() },
-      { onSuccess: () => setProfileSaved(true) },
+    // A failure is rendered from `profile.isError`.
+    void profile.mutate({ displayName: displayName().trim(), email: email().trim() }).then(
+      () => setProfileSaved(true),
+      () => undefined,
     );
   };
 

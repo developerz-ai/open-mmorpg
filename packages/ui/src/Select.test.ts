@@ -36,6 +36,6 @@ describe('Select component exports', () => {
     expect(content).toContain('aria-expanded');
     expect(content).toContain('aria-selected');
     expect(content).toContain('aria-invalid');
-    expect(content).toContain('tabIndex');
+    expect(content).toContain('tabindex=');
   });
 });

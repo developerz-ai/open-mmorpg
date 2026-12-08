@@ -1,9 +1,10 @@
 import { Alert, Badge, Button, Card, type Column, Progress, Spinner, Table } from '@omm/ui';
 import { useParams } from '@solidjs/router';
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import type { Achievement, ActivityEvent, Character, CharacterStats } from '../lib/armory.ts';
 import { fmt, t } from '../lib/i18n.ts';
+import { settledData } from '../queries/settled.ts';
 import { useCharacter } from '../queries/useArmory.ts';
 
 type GearRow = Character['gear'][number];
@@ -90,7 +91,7 @@ function TalentsPanel(props: { talents: Character['talents'] }): JSX.Element {
     <Card title={t('armory.character.talents')}>
       <div class="talents-grid">
         {props.talents.map((talent) => (
-          <div class="talent-item" classList={{ 'talent-item': true }} data-id={talent.id}>
+          <div class="talent-item" data-id={talent.id}>
             <Show when={talent.icon}>
               {(icon) => (
                 <div class="talent-icon">
@@ -123,27 +124,27 @@ export default function CharacterPage(): JSX.Element {
   const ACTIVITY_PER_PAGE = 15;
 
   const paginatedAchievements = createMemo(() => {
-    const list = query.data?.achievementList;
+    const list = settledData(query)?.achievementList;
     if (!list || list.length === 0) return [];
     const start = (achievementsPage() - 1) * ACHIEVEMENTS_PER_PAGE;
     return list.slice(start, start + ACHIEVEMENTS_PER_PAGE);
   });
 
   const achievementsTotalPages = createMemo(() => {
-    const list = query.data?.achievementList;
+    const list = settledData(query)?.achievementList;
     if (!list || list.length === 0) return 1;
     return Math.ceil(list.length / ACHIEVEMENTS_PER_PAGE);
   });
 
   const paginatedActivity = createMemo(() => {
-    const list = query.data?.activity;
+    const list = settledData(query)?.activity;
     if (!list || list.length === 0) return [];
     const start = (activityPage() - 1) * ACTIVITY_PER_PAGE;
     return list.slice(start, start + ACTIVITY_PER_PAGE);
   });
 
   const activityTotalPages = createMemo(() => {
-    const list = query.data?.activity;
+    const list = settledData(query)?.activity;
     if (!list || list.length === 0) return 1;
     return Math.ceil(list.length / ACTIVITY_PER_PAGE);
   });

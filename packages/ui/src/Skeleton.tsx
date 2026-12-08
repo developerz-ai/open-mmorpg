@@ -1,5 +1,4 @@
-import type { JSX } from 'solid-js';
-import { cx } from './cx.ts';
+import type { JSX } from '@solidjs/web';
 
 export interface SkeletonProps {
   /** Visual variant. Default: 'text'. */
@@ -18,9 +17,9 @@ export interface SkeletonProps {
  * Use before data arrives; switch to real content when ready.
  */
 export function Skeleton(props: SkeletonProps): JSX.Element {
-  const [local, rest] = splitProps(props, ['variant', 'width', 'height', 'lines', 'class']);
+  const rest = omit(props, 'variant', 'width', 'height', 'lines', 'class');
 
-  const variant = () => local.variant ?? 'text';
+  const variant = () => props.variant ?? 'text';
 
   const defaultHeight = () => {
     switch (variant()) {
@@ -32,19 +31,19 @@ export function Skeleton(props: SkeletonProps): JSX.Element {
     }
   };
 
-  const height = () => local.height ?? defaultHeight();
-  const width = () => local.width ?? '100%';
+  const height = () => props.height ?? defaultHeight();
+  const width = () => props.width ?? '100%';
 
   return (
     <span
-      class={cx('omm-skeleton', `omm-skeleton--${variant()}`, local.class)}
+      class={['omm-skeleton', `omm-skeleton--${variant()}`, props.class]}
       style={{ width: width(), height: height() }}
       {...rest}
     />
   );
 }
 
-import { splitProps } from 'solid-js';
+import { omit } from 'solid-js';
 
 export interface SkeletonTableProps {
   /** Number of rows to show. */
@@ -63,7 +62,7 @@ export function SkeletonTable(props: SkeletonTableProps): JSX.Element {
   const columns = () => props.columns ?? 4;
 
   return (
-    <div class={cx('omm-skeleton-table', props.class)}>
+    <div class={['omm-skeleton-table', props.class]}>
       {/* Header row */}
       <div class="omm-skeleton-table__header">
         {Array.from({ length: columns() }).map(() => (
@@ -98,7 +97,7 @@ export function SkeletonCard(props: SkeletonCardProps): JSX.Element {
   const lines = () => props.lines ?? 3;
 
   return (
-    <div class={cx('omm-skeleton-card', props.class)}>
+    <div class={['omm-skeleton-card', props.class]}>
       {props.showAvatar && <Skeleton variant="circle" width="60px" height="60px" />}
       <div class="omm-skeleton-card__content">
         <Skeleton variant="text" width="60%" height="1.5em" />

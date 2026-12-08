@@ -1,6 +1,6 @@
 import { Alert, Button, Card, TextField } from '@omm/ui';
-import { A, useNavigate } from '@solidjs/router';
-import type { JSX } from 'solid-js';
+import { useNavigate } from '@solidjs/router';
+import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { authMessageKey } from '../lib/auth.ts';
 import { t } from '../lib/i18n.ts';
@@ -15,9 +15,10 @@ export default function Login(): JSX.Element {
 
   const submit = (e: Event): void => {
     e.preventDefault();
-    mutation.mutate(
-      { email: email(), password: password() },
-      { onSuccess: () => navigate('/account') },
+    // A failure is rendered from `mutation.isError`; only success navigates.
+    void mutation.mutate({ email: email(), password: password() }).then(
+      () => navigate('/account'),
+      () => undefined,
     );
   };
 
@@ -50,7 +51,7 @@ export default function Login(): JSX.Element {
         </Button>
       </form>
       <p class="text-fg-muted">
-        {t('auth.login.noAccount')} <A href="/register">{t('auth.login.register')}</A>
+        {t('auth.login.noAccount')} <a href="/register">{t('auth.login.register')}</a>
       </p>
     </Card>
   );

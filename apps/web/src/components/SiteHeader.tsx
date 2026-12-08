@@ -1,5 +1,4 @@
-import { A } from '@solidjs/router';
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { config } from '../config.ts';
 import { isEnabled } from '../lib/features.ts';
@@ -13,30 +12,28 @@ import { t } from '../lib/i18n.ts';
 export function SiteHeader(): JSX.Element {
   return (
     <header class="site-header">
-      <A class="brand" href="/" aria-label={config.brand.realmName}>
+      <a class="brand" href="/" aria-label={config.brand.realmName}>
         <Show
           when={config.brand.logoUrl}
           fallback={<span class="brand__name">{config.brand.realmName}</span>}
         >
           {(url) => <img class="brand__logo" src={url()} alt={config.brand.realmName} />}
         </Show>
-      </A>
+      </a>
       <nav class="site-nav" aria-label={t('nav.home')}>
-        <A href="/" end>
-          {t('nav.home')}
-        </A>
-        <A href="/downloads">{t('nav.downloads')}</A>
+        <a href="/">{t('nav.home')}</a>
+        <a href="/downloads">{t('nav.downloads')}</a>
         <Show when={isEnabled('armoryPublic')}>
-          <A href="/armory">{t('nav.armory')}</A>
+          <a href="/armory">{t('nav.armory')}</a>
         </Show>
         <Show when={isEnabled('auctionHouse')}>
-          <A href="/auction">{t('nav.auction')}</A>
+          <a href="/auction">{t('nav.auction')}</a>
         </Show>
         <Show when={isEnabled('cashShop')}>
-          <A href="/shop">{t('nav.cashShop')}</A>
+          <a href="/shop">{t('nav.cashShop')}</a>
         </Show>
         <Show when={isEnabled('worldFeed')}>
-          <A href="/feed">{t('nav.feed')}</A>
+          <a href="/feed">{t('nav.feed')}</a>
         </Show>
       </nav>
     </header>

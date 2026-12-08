@@ -1,5 +1,5 @@
 import { Badge, Button, Card, Spinner, TextField } from '@omm/ui';
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 import type { PlatformDownload } from '../lib/downloads.ts';
 import { t } from '../lib/i18n.ts';

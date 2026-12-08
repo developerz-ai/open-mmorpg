@@ -65,7 +65,7 @@ describe('Tabs component structure', () => {
     const content = readFileSync(tabsPath, 'utf-8');
     expect(content).toContain('tabs:');
     expect(content).toContain('registerTab');
-    expect(content).toContain('unregister');
+    expect(content).toContain('ctx.registerTab(value, elementRef)');
   });
 });
 

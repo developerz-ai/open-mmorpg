@@ -1,6 +1,7 @@
 import { Alert, Button, Card } from '@omm/ui';
-import type { JSX, ParentProps } from 'solid-js';
-import { ErrorBoundary as SolidErrorBoundary } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import type { ParentProps } from 'solid-js';
+import { Errored, untrack } from 'solid-js';
 import { t } from '../lib/i18n.ts';
 
 export interface ErrorBoundaryProps extends ParentProps {
@@ -30,21 +31,30 @@ function DefaultFallback(props: { error: Error; retry: () => void }): JSX.Elemen
 }
 
 /**
- * Error boundary — catches React/Solid errors in child tree and displays fallback.
+ * Error boundary — catches Solid errors in child tree and displays fallback.
  * Wrap routes or major features to prevent full-page crashes.
  */
 export function ErrorBoundary(props: ErrorBoundaryProps): JSX.Element {
   return (
-    <SolidErrorBoundary
+    <Errored
       fallback={(err, reset) => {
-        props.onError?.(err);
+        // Solid 2 hands the fallback an accessor and an untyped error.
+        const error = (): Error => {
+          const thrown = err();
+          return thrown instanceof Error ? thrown : new Error(String(thrown));
+        };
+        props.onError?.(untrack(error));
         const retry = (): void => {
           reset();
         };
-        return props.fallback?.(err, retry) || <DefaultFallback error={err} retry={retry} />;
+        return (
+          untrack(() => props.fallback?.(error(), retry)) || (
+            <DefaultFallback error={error()} retry={retry} />
+          )
+        );
       }}
     >
       {props.children}
-    </SolidErrorBoundary>
+    </Errored>
   );
 }

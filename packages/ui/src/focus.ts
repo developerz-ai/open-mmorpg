@@ -1,5 +1,5 @@
-import { type Accessor, createEffect, onCleanup } from 'solid-js';
-import { isServer } from 'solid-js/web';
+import { isServer } from '@solidjs/web';
+import { type Accessor, createEffect } from 'solid-js';
 
 /**
  * Get all focusable elements within a container.
@@ -46,43 +46,43 @@ export function useFocusTrap(
 ) {
   if (isServer) return;
 
-  createEffect(() => {
-    const container = containerRef();
-    const enabled = isEnabled();
+  createEffect(
+    () => (isEnabled() ? containerRef() : undefined),
+    (container) => {
+      if (!container) return;
 
-    if (!container || !enabled) return;
+      // Focus first element on mount
+      const firstFocusable = getFirstFocusable(container);
+      firstFocusable?.focus();
 
-    // Focus first element on mount
-    const firstFocusable = getFirstFocusable(container);
-    firstFocusable?.focus();
+      const handleTabKey = (e: KeyboardEvent): void => {
+        if (e.key !== 'Tab') return;
 
-    const handleTabKey = (e: KeyboardEvent): void => {
-      if (e.key !== 'Tab') return;
+        const focusable = getFocusableElements(container);
+        if (focusable.length === 0) return;
 
-      const focusable = getFocusableElements(container);
-      if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
 
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-
-      if (e.shiftKey) {
-        // Shift+Tab: if focus is on first, move to last
-        if (first && document.activeElement === first && last) {
-          e.preventDefault();
-          last.focus();
+        if (e.shiftKey) {
+          // Shift+Tab: if focus is on first, move to last
+          if (first && document.activeElement === first && last) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          // Tab: if focus is on last, move to first
+          if (last && first && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
         }
-      } else {
-        // Tab: if focus is on last, move to first
-        if (last && first && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
+      };
 
-    document.addEventListener('keydown', handleTabKey);
-    onCleanup(() => document.removeEventListener('keydown', handleTabKey));
-  });
+      document.addEventListener('keydown', handleTabKey);
+      return () => document.removeEventListener('keydown', handleTabKey);
+    },
+  );
 }
 
 /**
@@ -95,8 +95,8 @@ export function useFocusReturn(shouldCapture: () => boolean) {
 
   let previousFocus: HTMLElement | null = null;
 
-  createEffect(() => {
-    if (shouldCapture()) {
+  createEffect(shouldCapture, (capture) => {
+    if (capture) {
       previousFocus = document.activeElement as HTMLElement;
     } else if (previousFocus) {
       // Restore focus when capture ends
@@ -123,23 +123,21 @@ export function useFocusReturn(shouldCapture: () => boolean) {
 export function useRestoreFocus(isEnabled: () => boolean) {
   if (isServer) return;
 
-  let previousFocus: HTMLElement | null = null;
-
-  createEffect(() => {
-    if (!isEnabled()) return;
+  createEffect(isEnabled, (enabled) => {
+    if (!enabled) return;
 
     // Capture current focus
-    previousFocus = document.activeElement as HTMLElement;
+    const previousFocus = document.activeElement as HTMLElement | null;
 
-    onCleanup(() => {
+    return () => {
       // Restore focus on cleanup
       if (previousFocus && typeof previousFocus.focus === 'function') {
         // Use setTimeout to ensure DOM has settled
         setTimeout(() => {
-          previousFocus?.focus();
+          previousFocus.focus();
         }, 0);
       }
-    });
+    };
   });
 }
 
@@ -151,15 +149,15 @@ export function useRestoreFocus(isEnabled: () => boolean) {
 export function useAutoFocus(ref: Accessor<HTMLElement | undefined>, shouldFocus: () => boolean) {
   if (isServer) return;
 
-  createEffect(() => {
-    const element = ref();
-    const focus = shouldFocus();
-
-    if (element && focus) {
-      // Use setTimeout to ensure DOM is ready
-      setTimeout(() => {
-        element.focus();
-      }, 0);
-    }
-  });
+  createEffect(
+    () => (shouldFocus() ? ref() : undefined),
+    (element) => {
+      if (element) {
+        // Use setTimeout to ensure DOM is ready
+        setTimeout(() => {
+          element.focus();
+        }, 0);
+      }
+    },
+  );
 }

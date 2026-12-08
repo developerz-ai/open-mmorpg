@@ -9,12 +9,13 @@ import {
   Table,
   TextField,
 } from '@omm/ui';
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import { PriceHistoryChart } from '../components/PriceHistoryChart.tsx';
 import type { Listing } from '../lib/auction.ts';
 import { errorKey } from '../lib/errors.ts';
 import { fmt, t } from '../lib/i18n.ts';
+import { settledData } from '../queries/settled.ts';
 import { useBuyListing, useListings, usePriceHistory } from '../queries/useAuction.ts';
 
 /** Item categories for filtering */
@@ -42,15 +43,20 @@ export default function AuctionHouse(): JSX.Element {
   const buy = useBuyListing();
 
   // Reset page on filter/sort change
-  createEffect(() => {
-    setPage(1);
-  });
+  createEffect(
+    () => [query(), category(), minPrice(), maxPrice(), sort()],
+    () => {
+      setPage(1);
+    },
+    { defer: true },
+  );
 
   // Filter, sort, and paginate listings
   const processedListings = createMemo(() => {
-    if (listings.data === undefined) return [];
+    const rows = settledData(listings);
+    if (rows === undefined) return [];
 
-    let filtered = [...listings.data];
+    let filtered = [...rows];
 
     // Category filter
     const cat = category();
@@ -257,7 +263,7 @@ export default function AuctionHouse(): JSX.Element {
 
       <Show when={selected()}>
         <Card title={`${t('auction.priceHistory')} — ${selected()}`}>
-          <Show when={history.data} fallback={<Spinner label={t('common.loading')} />}>
+          <Show when={settledData(history)} fallback={<Spinner label={t('common.loading')} />}>
             {(h) => <PriceHistoryChart points={h().points} />}
           </Show>
         </Card>

@@ -75,7 +75,7 @@ describe('Tooltip component structure', () => {
   test('Tooltip manages focus return on close', () => {
     const tooltipPath = join(import.meta.dir, 'Tooltip.tsx');
     const content = readFileSync(tooltipPath, 'utf-8');
-    expect(content).toContain('triggerRef()?.focus()');
+    expect(content).toContain('triggerEl?.focus()');
   });
 });
 

@@ -1,6 +1,6 @@
-import type { JSX } from 'solid-js';
-import { createEffect, createSignal, Show, splitProps } from 'solid-js';
-import { cx } from './cx.ts';
+import type { JSX } from '@solidjs/web';
+import { Dynamic } from '@solidjs/web';
+import { createEffect, omit, Show } from 'solid-js';
 
 export interface DialogProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, 'isOpen'> {
   /** Whether the dialog is open. */
@@ -21,7 +21,8 @@ export interface DialogProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, 'i
  * parent owns open state via isOpen/onClose.
  */
 export function Dialog(props: DialogProps) {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     'isOpen',
     'onClose',
     'titleId',
@@ -29,99 +30,94 @@ export function Dialog(props: DialogProps) {
     'dismissable',
     'class',
     'children',
-  ]);
+  );
 
-  const [overlayRef, setOverlayRef] = createSignal<HTMLDivElement>();
-  const [dialogRef, setDialogContentRef] = createSignal<HTMLDivElement>();
+  let overlayEl: HTMLDivElement | undefined;
+  let dialogEl: HTMLDivElement | undefined;
 
-  const dismissable = () => local.dismissable ?? true;
+  const dismissable = () => props.dismissable ?? true;
   const close = () => {
     if (dismissable()) {
-      local.onClose();
+      props.onClose();
     }
   };
 
   // Handle escape key
-  createEffect(() => {
-    if (!local.isOpen) return;
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        close();
-      }
-    };
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  });
+  createEffect(
+    () => props.isOpen,
+    (isOpen) => {
+      if (!isOpen) return;
+      const handleEscape = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          close();
+        }
+      };
+      document.addEventListener('keydown', handleEscape);
+      return () => document.removeEventListener('keydown', handleEscape);
+    },
+  );
 
   // Focus trap and body scroll lock
-  createEffect((prevOnOpen) => {
-    const isOpen = local.isOpen;
-    const wasOpen = prevOnOpen ?? false;
-
-    if (isOpen && !wasOpen) {
+  createEffect(
+    () => props.isOpen,
+    (isOpen) => {
+      if (!isOpen) return;
       // Dialog opened: save previously focused element, lock body scroll, trap focus
       const previouslyFocused = document.activeElement as HTMLElement | null;
-      const dialog = dialogRef();
-
-      if (dialog) {
-        // Find first focusable element
-        const focusable = dialog.querySelector<
-          HTMLButtonElement | HTMLAnchorElement | HTMLInputElement
-        >(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-        ) as HTMLElement | null;
-        focusable?.focus();
-      }
+      // Find first focusable element
+      const focusable = dialogEl?.querySelector<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      );
+      focusable?.focus();
 
       document.body.style.overflow = 'hidden';
 
-      return previouslyFocused;
-    } else if (!isOpen && wasOpen) {
       // Dialog closed: restore body scroll, return focus to trigger
-      document.body.style.overflow = '';
-      const previouslyFocused = prevOnOpen as HTMLElement | null;
-      queueMicrotask(() => previouslyFocused?.focus());
-      return undefined;
-    }
-    return prevOnOpen;
-  });
+      return () => {
+        document.body.style.overflow = '';
+        queueMicrotask(() => previouslyFocused?.focus());
+      };
+    },
+  );
 
   // Focus trap: keep Tab cycles within dialog
-  createEffect(() => {
-    if (!local.isOpen) return;
-    const dialog = dialogRef();
-    if (!dialog) return;
+  createEffect(
+    () => props.isOpen,
+    (isOpen) => {
+      const dialog = dialogEl;
+      if (!isOpen || !dialog) return;
 
-    const handleTab = (e: KeyboardEvent) => {
-      if (e.key !== 'Tab') return;
-      const focusable = dialog.querySelectorAll<
-        HTMLButtonElement | HTMLAnchorElement | HTMLInputElement
-      >('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-      const first = focusable[0] as HTMLElement;
-      const last = focusable[focusable.length - 1] as HTMLElement;
+      const handleTab = (e: KeyboardEvent) => {
+        if (e.key !== 'Tab') return;
+        const focusable = dialog.querySelectorAll<
+          HTMLButtonElement | HTMLAnchorElement | HTMLInputElement
+        >('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        const first = focusable[0] as HTMLElement;
+        const last = focusable[focusable.length - 1] as HTMLElement;
 
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      };
 
-    dialog.addEventListener('keydown', handleTab);
-    return () => dialog.removeEventListener('keydown', handleTab);
-  });
+      dialog.addEventListener('keydown', handleTab);
+      return () => dialog.removeEventListener('keydown', handleTab);
+    },
+  );
 
   const handleOverlayClick = (e: MouseEvent) => {
-    if (e.target === overlayRef()) {
+    if (e.target === overlayEl) {
       close();
     }
   };
 
   const handleOverlayKeyDown = (e: KeyboardEvent) => {
-    if (e.target !== overlayRef()) return;
+    if (e.target !== overlayEl) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       close();
@@ -129,24 +125,24 @@ export function Dialog(props: DialogProps) {
   };
 
   return (
-    <Show when={local.isOpen}>
+    <Show when={props.isOpen}>
       {/* biome-ignore lint/a11y/noStaticElementInteractions: Overlay click-to-close is intentional */}
       <div
-        ref={setOverlayRef}
-        class={cx('dialog-overlay', local.class)}
+        ref={overlayEl}
+        class={['dialog-overlay', props.class]}
         onClick={handleOverlayClick}
         onKeyDown={handleOverlayKeyDown}
         {...rest}
       >
         <div
-          ref={setDialogContentRef}
+          ref={dialogEl}
           role="dialog"
           aria-modal="true"
-          aria-labelledby={local.titleId}
-          aria-describedby={local.descriptionId}
+          aria-labelledby={props.titleId}
+          aria-describedby={props.descriptionId}
           class="dialog-content"
         >
-          {local.children}
+          {props.children}
         </div>
       </div>
     </Show>
@@ -162,23 +158,15 @@ export interface DialogTitleProps extends JSX.HTMLAttributes<HTMLHeadingElement>
  * Dialog heading. Sets the accessible name; use exactly one per dialog.
  */
 export function DialogTitle(props: DialogTitleProps) {
-  const [local, rest] = splitProps(props, ['level', 'class', 'children', 'id']);
-  const level = () => local.level ?? 2;
-  const id = () => local.id ?? 'omm-dialog-title';
+  const rest = omit(props, 'level', 'class', 'children', 'id');
+  const level = () => props.level ?? 2;
+  const id = () => props.id ?? 'omm-dialog-title';
 
-  const headingProps = () => ({
-    id: id(),
-    class: cx('dialog-title', local.class),
-    ...rest,
-  });
-
-  // SolidJS requires explicit component mapping for dynamic tags
-  if (level() === 1) return <h1 {...headingProps()}>{local.children}</h1>;
-  if (level() === 2) return <h2 {...headingProps()}>{local.children}</h2>;
-  if (level() === 3) return <h3 {...headingProps()}>{local.children}</h3>;
-  if (level() === 4) return <h4 {...headingProps()}>{local.children}</h4>;
-  if (level() === 5) return <h5 {...headingProps()}>{local.children}</h5>;
-  return <h6 {...headingProps()}>{local.children}</h6>;
+  return (
+    <Dynamic component={`h${level()}`} id={id()} class={['dialog-title', props.class]} {...rest}>
+      {props.children}
+    </Dynamic>
+  );
 }
 
 export interface DialogContentProps extends JSX.HTMLAttributes<HTMLDivElement> {}
@@ -188,10 +176,10 @@ export interface DialogContentProps extends JSX.HTMLAttributes<HTMLDivElement> {
  * use native overflow:auto.
  */
 export function DialogContent(props: DialogContentProps) {
-  const [local, rest] = splitProps(props, ['class', 'children']);
+  const rest = omit(props, 'class', 'children');
   return (
-    <div class={cx('dialog-body', local.class)} {...rest}>
-      {local.children}
+    <div class={['dialog-body', props.class]} {...rest}>
+      {props.children}
     </div>
   );
 }
@@ -202,10 +190,10 @@ export interface DialogActionsProps extends JSX.HTMLAttributes<HTMLDivElement> {
  * Dialog footer for action buttons. Right-aligned by convention.
  */
 export function DialogActions(props: DialogActionsProps) {
-  const [local, rest] = splitProps(props, ['class', 'children']);
+  const rest = omit(props, 'class', 'children');
   return (
-    <div class={cx('dialog-actions', local.class)} {...rest}>
-      {local.children}
+    <div class={['dialog-actions', props.class]} {...rest}>
+      {props.children}
     </div>
   );
 }

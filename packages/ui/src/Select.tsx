@@ -1,14 +1,13 @@
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import {
   createContext,
   createEffect,
   createMemo,
   createSignal,
+  omit,
   Show,
-  splitProps,
   useContext,
 } from 'solid-js';
-import { cx } from './cx.ts';
 
 interface SelectContextValue {
   value: () => string | undefined;
@@ -46,7 +45,8 @@ export interface SelectProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, 'o
  * Escape closes. Controlled component — parent owns the selected value.
  */
 export function Select(props: SelectProps) {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     'value',
     'onChange',
     'id',
@@ -55,19 +55,23 @@ export function Select(props: SelectProps) {
     'error',
     'class',
     'children',
-  ]);
-  const errorId = (): string => `${local.id}-error`;
-  const labelId = (): string => `${local.id}-label`;
-  const listboxId = (): string => `${local.id}-listbox`;
+  );
+  const errorId = (): string => `${props.id}-error`;
+  const labelId = (): string => `${props.id}-label`;
+  const listboxId = (): string => `${props.id}-listbox`;
 
   const [isOpen, setIsOpen] = createSignal(false);
-  const [triggerRef, setTriggerRef] = createSignal<HTMLDivElement>();
+  let triggerEl: HTMLDivElement | undefined;
   const [highlightedIndex, setHighlightedIndex] = createSignal<number>(-1);
 
   const options: { value: string; element: HTMLDivElement }[] = [];
+  // Options only exist while the listbox is open; their labels outlive it so
+  // the closed trigger can still name the selected value.
+  const labels = new Map<string, string>();
 
   const registerOption = (value: string, element: HTMLDivElement) => {
     options.push({ value, element });
+    labels.set(value, element.textContent?.trim() ?? '');
     return () => {
       const idx = options.findIndex((o) => o.value === value);
       if (idx >= 0) options.splice(idx, 1);
@@ -85,20 +89,20 @@ export function Select(props: SelectProps) {
   };
 
   const select = (value: string) => {
-    local.onChange(value);
+    props.onChange(value);
     setIsOpen(false);
     setHighlightedIndex(-1);
-    triggerRef()?.focus();
+    triggerEl?.focus();
   };
 
   const close = () => {
     setIsOpen(false);
     setHighlightedIndex(-1);
-    triggerRef()?.focus();
+    triggerEl?.focus();
   };
 
   const contextValue: SelectContextValue = {
-    value: () => local.value,
+    value: () => props.value,
     select,
     close,
     registerOption,
@@ -106,14 +110,14 @@ export function Select(props: SelectProps) {
   };
 
   const displayLabel = createMemo(() => {
-    if (!local.value) return local.placeholder ?? 'Select...';
-    const option = options.find((o) => o.value === local.value);
-    return option?.element.textContent?.trim() ?? local.placeholder ?? 'Select...';
+    if (!props.value) return props.placeholder ?? 'Select...';
+    return labels.get(props.value) ?? props.placeholder ?? 'Select...';
   });
 
   const handleTriggerClick = () => {
-    setIsOpen(!isOpen());
-    if (!isOpen()) {
+    const opening = !isOpen();
+    setIsOpen(opening);
+    if (opening) {
       // Focus first option on open
       queueMicrotask(() => {
         options[0]?.element.focus();
@@ -138,10 +142,10 @@ export function Select(props: SelectProps) {
     }
   };
 
-  createEffect(() => {
-    if (!isOpen()) return;
+  createEffect(isOpen, (open) => {
+    if (!open) return;
     const handleClickOutside = (e: MouseEvent) => {
-      if (!triggerRef()?.contains(e.target as Node)) {
+      if (!triggerEl?.contains(e.target as Node)) {
         close();
       }
     };
@@ -150,7 +154,7 @@ export function Select(props: SelectProps) {
   });
 
   return (
-    <div class={cx('field', local.class)} {...rest}>
+    <div class={['field', props.class]} {...rest}>
       {/* `for` only names a LABELABLE element; the trigger below is a div with
        * role=combobox, so the label never reached it and every Select
        * announced as an unnamed combobox. `aria-labelledby` is the wiring that
@@ -160,26 +164,21 @@ export function Select(props: SelectProps) {
        * tab order, so a keyboard handler here is unreachable — clicking is a
        * pointer-only affordance mirroring native `<label for>`; keyboard users
        * focus the combobox directly. */}
-      <label
-        class="field__label"
-        id={labelId()}
-        for={local.id}
-        onClick={() => triggerRef()?.focus()}
-      >
-        {local.label}
+      <label class="field__label" id={labelId()} for={props.id} onClick={() => triggerEl?.focus()}>
+        {props.label}
       </label>
       <div
-        ref={setTriggerRef}
-        id={local.id}
+        ref={triggerEl}
+        id={props.id}
         role="combobox"
         aria-labelledby={labelId()}
-        tabIndex={0}
+        tabindex={0}
         aria-haspopup="listbox"
         aria-expanded={isOpen() ? 'true' : 'false'}
         aria-controls={listboxId()}
-        aria-invalid={local.error ? 'true' : undefined}
-        aria-describedby={local.error ? errorId() : undefined}
-        class={cx('select-trigger', local.error && 'select-trigger--invalid')}
+        aria-invalid={props.error ? 'true' : undefined}
+        aria-describedby={props.error ? errorId() : undefined}
+        class={['select-trigger', props.error && 'select-trigger--invalid']}
         onClick={handleTriggerClick}
         onKeyDown={handleTriggerKeyDown}
       >
@@ -188,16 +187,16 @@ export function Select(props: SelectProps) {
           ▼
         </span>
       </div>
-      <SelectContext.Provider value={contextValue}>
+      <SelectContext value={contextValue}>
         <Show when={isOpen()}>
           <div id={listboxId()} role="listbox" class="select-listbox">
-            {local.children}
+            {props.children}
           </div>
         </Show>
-      </SelectContext.Provider>
-      <Show when={local.error}>
+      </SelectContext>
+      <Show when={props.error}>
         <span id={errorId()} class="field__error">
-          {local.error}
+          {props.error}
         </span>
       </Show>
     </div>
@@ -214,25 +213,23 @@ export interface SelectOptionProps extends JSX.HTMLAttributes<HTMLDivElement> {
  * keyboard focus, handles click/Enter selection.
  */
 export function SelectOption(props: SelectOptionProps) {
-  const [local, rest] = splitProps(props, ['value', 'class', 'children']);
+  const rest = omit(props, 'value', 'class', 'children');
   const ctx = useSelectContext();
   let elementRef: HTMLDivElement | undefined;
 
-  createEffect(() => {
-    if (elementRef) {
-      const unregister = ctx.registerOption(local.value, elementRef);
-      return unregister;
-    }
-  });
+  createEffect(
+    () => props.value,
+    (value) => (elementRef ? ctx.registerOption(value, elementRef) : undefined),
+  );
 
-  const isSelected = () => ctx.value() === local.value;
+  const isSelected = () => ctx.value() === props.value;
 
-  const handleClick = () => ctx.select(local.value);
+  const handleClick = () => ctx.select(props.value);
 
   const handleKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      ctx.select(local.value);
+      ctx.select(props.value);
     } else if (e.key === 'Escape') {
       e.preventDefault();
       ctx.close();
@@ -250,13 +247,13 @@ export function SelectOption(props: SelectOptionProps) {
       ref={elementRef}
       role="option"
       aria-selected={isSelected() ? 'true' : 'false'}
-      tabIndex={-1}
-      class={cx('select-option', isSelected() && 'select-option--selected', local.class)}
+      tabindex={-1}
+      class={['select-option', isSelected() && 'select-option--selected', props.class]}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       {...rest}
     >
-      {local.children}
+      {props.children}
     </div>
   );
 }

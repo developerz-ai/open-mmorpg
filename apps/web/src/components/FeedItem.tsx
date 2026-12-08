@@ -1,5 +1,5 @@
 import { Badge, type BadgeTone } from '@omm/ui';
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { FeedEntry } from '../lib/feed.ts';
 import { feedMessage } from '../lib/feedMessage.ts';
@@ -23,11 +23,13 @@ export function FeedItem(props: {
 }): JSX.Element {
   return (
     <li
-      class="feed-item"
-      classList={{
-        'feed-item--new': props.entry.isNew,
-        'feed-item--highlighted': props.isHighlighted,
-      }}
+      class={[
+        'feed-item',
+        {
+          'feed-item--new': props.entry.isNew,
+          'feed-item--highlighted': props.isHighlighted,
+        },
+      ]}
       id={props.isHighlighted ? `event-${props.entry.id}` : undefined}
     >
       <Show when={props.entry.isNew}>

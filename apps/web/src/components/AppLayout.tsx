@@ -1,5 +1,6 @@
-import type { RouteSectionProps } from '@solidjs/router';
-import type { JSX } from 'solid-js';
+import { Spinner } from '@omm/ui';
+import type { JSX } from '@solidjs/web';
+import { Loading, type ParentProps } from 'solid-js';
 import { t } from '../lib/i18n.ts';
 import { SEO } from './SEO.tsx';
 import { SiteFooter } from './SiteFooter.tsx';
@@ -10,7 +11,7 @@ import { SiteHeader } from './SiteHeader.tsx';
  * (one nav, one footer) — page content flows through `props.children`. Thin:
  * layout only, no data logic. → docs/specs/web-client/app-shell
  */
-export function AppLayout(props: RouteSectionProps): JSX.Element {
+export function AppLayout(props: ParentProps): JSX.Element {
   return (
     <div class="app">
       {/* Mounted once in the shell rather than per route. `SEO` existed but no
@@ -24,7 +25,10 @@ export function AppLayout(props: RouteSectionProps): JSX.Element {
       </a>
       <SiteHeader />
       <main id="main" class="app-main">
-        {props.children}
+        {/* Route chunks are lazy and Solid 2 parks a pending read at the nearest
+         * `Loading`: without one here the whole shell — header included — would
+         * wait on the first chunk. Navigations hold the page already on screen. */}
+        <Loading fallback={<Spinner label={t('common.loading')} />}>{props.children}</Loading>
       </main>
       <SiteFooter />
     </div>

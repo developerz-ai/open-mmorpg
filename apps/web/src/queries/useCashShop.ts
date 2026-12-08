@@ -10,11 +10,14 @@ import {
 
 /** Shop items for a category (cached read, stale-while-revalidate). */
 export function useShopItems(category: () => string) {
-  return useQuery<ShopItem[]>(() => ({
-    queryKey: ['shop', 'items', category()],
-    queryFn: () => fetchShopItems(category()),
-    staleTime: 30_000,
-  }));
+  return useQuery<ShopItem[]>(() => {
+    const selected = category();
+    return {
+      queryKey: ['shop', 'items', selected],
+      queryFn: () => fetchShopItems(selected),
+      staleTime: 30_000,
+    };
+  });
 }
 
 /** Available categories (cached read). */

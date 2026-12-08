@@ -1,6 +1,6 @@
 import { useIsRouting, useLocation } from '@solidjs/router';
-import type { JSX } from 'solid-js';
-import { createEffect, createMemo, mergeProps, on } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createEffect, createMemo, merge } from 'solid-js';
 import { config } from '../config.ts';
 import { t } from '../lib/i18n.ts';
 
@@ -31,7 +31,7 @@ const DEFAULT_DESCRIPTION = t('seo.defaultDescription');
  * Call in each route with route-specific metadata.
  */
 export function SEO(props: SEOProps): JSX.Element {
-  const merged = mergeProps(
+  const merged = merge(
     {
       title: '',
       description: DEFAULT_DESCRIPTION,
@@ -55,56 +55,55 @@ export function SEO(props: SEOProps): JSX.Element {
 
   // Update meta tags on mount and when props change (but not during routing)
   createEffect(
-    on(
-      () => ({
-        // Pathname is tracked so the canonical (and title) follow navigation:
-        // this component is mounted once in the shell, not per route.
-        path: location.pathname,
-        title: merged.title,
-        description: merged.description,
-        ogTitle: merged.ogTitle,
-        ogDescription: merged.ogDescription,
-        ogImage: merged.ogImage,
-        canonical: merged.canonical,
-        noIndex: merged.noIndex,
-        twitterCard: merged.twitterCard,
-      }),
-      (meta) => {
-        if (isRouting()) return;
+    () => ({
+      // Pathname is tracked so the canonical (and title) follow navigation:
+      // this component is mounted once in the shell, not per route.
+      path: location.pathname,
+      routing: isRouting(),
+      fullTitle: fullTitle(),
+      description: merged.description,
+      ogTitle: merged.ogTitle,
+      ogDescription: merged.ogDescription,
+      ogImage: merged.ogImage,
+      canonical: merged.canonical,
+      noIndex: merged.noIndex,
+      twitterCard: merged.twitterCard,
+    }),
+    (meta) => {
+      if (meta.routing) return;
 
-        document.title = fullTitle();
+      document.title = meta.fullTitle;
 
-        setMeta('description', meta.description);
-        setMeta('og:title', meta.ogTitle || fullTitle());
-        setMeta('og:description', meta.ogDescription || meta.description);
-        setMeta('og:type', 'website');
-        setMeta('og:site_name', SITE_NAME);
-        const image = meta.ogImage || defaultOgImage();
-        if (image) {
-          setMeta('og:image', image);
-        } else {
-          removeMeta('og:image');
-        }
-        // Default to the URL actually being viewed. Requiring every route to
-        // pass this is why not one of them had a canonical link — a default the
-        // caller can still override is the version that ships.
-        setLink('canonical', meta.canonical || canonicalForCurrentUrl());
-        if (meta.noIndex) {
-          setMeta('robots', 'noindex, nofollow');
-        } else {
-          removeMeta('robots');
-        }
-        setMeta('twitter:card', meta.twitterCard);
-        setMeta('twitter:title', meta.ogTitle || fullTitle());
-        setMeta('twitter:description', meta.ogDescription || meta.description);
-        const twImage = meta.ogImage || defaultOgImage();
-        if (twImage) {
-          setMeta('twitter:image', twImage);
-        } else {
-          removeMeta('twitter:image');
-        }
-      },
-    ),
+      setMeta('description', meta.description);
+      setMeta('og:title', meta.ogTitle || meta.fullTitle);
+      setMeta('og:description', meta.ogDescription || meta.description);
+      setMeta('og:type', 'website');
+      setMeta('og:site_name', SITE_NAME);
+      const image = meta.ogImage || defaultOgImage();
+      if (image) {
+        setMeta('og:image', image);
+      } else {
+        removeMeta('og:image');
+      }
+      // Default to the URL actually being viewed. Requiring every route to
+      // pass this is why not one of them had a canonical link — a default the
+      // caller can still override is the version that ships.
+      setLink('canonical', meta.canonical || canonicalForCurrentUrl());
+      if (meta.noIndex) {
+        setMeta('robots', 'noindex, nofollow');
+      } else {
+        removeMeta('robots');
+      }
+      setMeta('twitter:card', meta.twitterCard);
+      setMeta('twitter:title', meta.ogTitle || meta.fullTitle);
+      setMeta('twitter:description', meta.ogDescription || meta.description);
+      const twImage = meta.ogImage || defaultOgImage();
+      if (twImage) {
+        setMeta('twitter:image', twImage);
+      } else {
+        removeMeta('twitter:image');
+      }
+    },
   );
 
   return null;

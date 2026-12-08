@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js';
-import { splitProps } from 'solid-js';
-import { cx } from './cx.ts';
+import type { JSX } from '@solidjs/web';
+import { omit } from 'solid-js';
 
 /** Visual weight of the button. Roles map to semantic theme tokens. */
 export type ButtonVariant = 'primary' | 'ghost';
@@ -14,11 +13,11 @@ export interface ButtonProps extends JSX.ButtonHTMLAttributes<HTMLButtonElement>
  * pass through native button attributes; `variant` selects the token set.
  */
 export function Button(props: ButtonProps): JSX.Element {
-  const [local, rest] = splitProps(props, ['variant', 'class', 'children']);
-  const variant = (): ButtonVariant => local.variant ?? 'primary';
+  const rest = omit(props, 'variant', 'class', 'children');
+  const variant = (): ButtonVariant => props.variant ?? 'primary';
   return (
-    <button type="button" class={cx('omm-btn', `omm-btn--${variant()}`, local.class)} {...rest}>
-      {local.children}
+    <button type="button" class={['omm-btn', `omm-btn--${variant()}`, props.class]} {...rest}>
+      {props.children}
     </button>
   );
 }

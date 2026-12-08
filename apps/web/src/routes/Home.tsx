@@ -1,6 +1,5 @@
 import { Button, Card } from '@omm/ui';
-import { A } from '@solidjs/router';
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { RealmStatusCard } from '../components/RealmStatusCard.tsx';
 import { config } from '../config.ts';
@@ -31,13 +30,13 @@ export function Home(): JSX.Element {
         <h1 class="text-fg-strong">{t('realm.title', { name: config.brand.realmName })}</h1>
         <p class="text-fg-muted hero__tagline">{config.brand.tagline ?? t('realm.tagline')}</p>
         <nav class="actions" aria-label={t('home.heroCta')}>
-          <A href="#download">
+          <a href="#download">
             <Button variant="primary">{t('home.heroCta')}</Button>
-          </A>
+          </a>
           <Show when={isEnabled('registrationOpen')}>
-            <A href="/register">
+            <a href="/register">
               <Button variant="ghost">{t('nav.register')}</Button>
-            </A>
+            </a>
           </Show>
         </nav>
       </section>

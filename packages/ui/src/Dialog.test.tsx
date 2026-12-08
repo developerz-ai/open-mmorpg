@@ -55,7 +55,7 @@ describe('Dialog component structure', () => {
     const dialogPath = join(import.meta.dir, 'Dialog.tsx');
     const content = readFileSync(dialogPath, 'utf-8');
     expect(content).toContain('handleOverlayClick');
-    expect(content).toContain('overlayRef');
+    expect(content).toContain('overlayEl');
   });
 
   test('Dialog locks body scroll when open', () => {
