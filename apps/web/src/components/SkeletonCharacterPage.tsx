@@ -1,5 +1,5 @@
 import { Card, Skeleton, SkeletonCard, SkeletonTable } from '@omm/ui';
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 
 /**
  * Skeleton loading state for CharacterPage.

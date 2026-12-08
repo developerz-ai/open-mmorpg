@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js';
-import { createEffect, createMemo, createSignal, onCleanup, Show, splitProps } from 'solid-js';
-import { cx } from './cx.ts';
+import type { JSX } from '@solidjs/web';
+import { createEffect, createMemo, createSignal, omit, Show } from 'solid-js';
 
 export interface TooltipProps extends Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, 'title'> {
   /** Tooltip content text. */
@@ -22,20 +21,21 @@ export interface TooltipProps extends Omit<JSX.ButtonHTMLAttributes<HTMLButtonEl
  * Escape key closes, focus moves to trigger on close. Position-aware placement.
  */
 export function Tooltip(props: TooltipProps) {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     'content',
     'delay',
     'closeOnClickOutside',
     'trigger',
     'class',
     'children',
-  ]);
+  );
 
-  const delay = () => local.delay ?? 200;
-  const triggerMode = () => local.trigger ?? 'hover';
+  const delay = () => props.delay ?? 200;
+  const triggerMode = () => props.trigger ?? 'hover';
   const [isOpen, setIsOpen] = createSignal(false);
-  const [triggerRef, setTriggerRef] = createSignal<HTMLElement>();
-  const [tooltipRef, setTooltipRef] = createSignal<HTMLDivElement>();
+  let triggerEl: HTMLButtonElement | undefined;
+  let tooltipEl: HTMLDivElement | undefined;
 
   // Position state
   const [position, setPosition] = createSignal({ top: '0px', left: '0px' });
@@ -74,8 +74,8 @@ export function Tooltip(props: TooltipProps) {
 
   // Calculate position based on trigger and viewport
   const updatePosition = () => {
-    const trigger = triggerRef();
-    const tooltip = tooltipRef();
+    const trigger = triggerEl;
+    const tooltip = tooltipEl;
     if (!trigger || !tooltip) return;
 
     const triggerRect = trigger.getBoundingClientRect();
@@ -102,50 +102,51 @@ export function Tooltip(props: TooltipProps) {
   };
 
   // Update position when open changes or on scroll/resize
-  createEffect(() => {
-    if (!isOpen()) return;
+  createEffect(isOpen, (open) => {
+    if (!open) return;
     // Wait for DOM to update
     queueMicrotask(updatePosition);
   });
 
-  createEffect(() => {
-    if (!isOpen()) return;
+  createEffect(isOpen, (open) => {
+    if (!open) return;
     const handleUpdate = () => updatePosition();
     window.addEventListener('scroll', handleUpdate, true);
     window.addEventListener('resize', handleUpdate);
-    onCleanup(() => {
+    return () => {
       window.removeEventListener('scroll', handleUpdate, true);
       window.removeEventListener('resize', handleUpdate);
-    });
+    };
   });
 
   // Keyboard: Escape closes, focus returns to trigger
-  createEffect(() => {
-    if (!isOpen()) return;
+  createEffect(isOpen, (open) => {
+    if (!open) return;
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         hide();
-        triggerRef()?.focus();
+        triggerEl?.focus();
       }
     };
     document.addEventListener('keydown', handleEscape);
-    onCleanup(() => document.removeEventListener('keydown', handleEscape));
+    return () => document.removeEventListener('keydown', handleEscape);
   });
 
   // Click outside handling
-  createEffect(() => {
-    if (!isOpen() || triggerMode() !== 'click') return;
-    if (local.closeOnClickOutside === false) return;
-
-    const handleClickOutside = (e: MouseEvent) => {
-      if (!tooltipRef()?.contains(e.target as Node) && !triggerRef()?.contains(e.target as Node)) {
-        hide();
-      }
-    };
-    document.addEventListener('click', handleClickOutside);
-    onCleanup(() => document.removeEventListener('click', handleClickOutside));
-  });
+  createEffect(
+    () => isOpen() && triggerMode() === 'click' && props.closeOnClickOutside !== false,
+    (active) => {
+      if (!active) return;
+      const handleClickOutside = (e: MouseEvent) => {
+        if (!tooltipEl?.contains(e.target as Node) && !triggerEl?.contains(e.target as Node)) {
+          hide();
+        }
+      };
+      document.addEventListener('click', handleClickOutside);
+      return () => document.removeEventListener('click', handleClickOutside);
+    },
+  );
 
   // Hover handlers
   const handleMouseEnter = () => {
@@ -182,7 +183,7 @@ export function Tooltip(props: TooltipProps) {
     } else if (e.key === 'Escape') {
       e.preventDefault();
       hide();
-      triggerRef()?.focus();
+      triggerEl?.focus();
     }
   };
 
@@ -192,29 +193,23 @@ export function Tooltip(props: TooltipProps) {
     <>
       <button
         type="button"
-        ref={setTriggerRef}
+        ref={triggerEl}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onFocus={handleFocus}
         onBlur={handleBlur}
         onClick={handleClick}
         onKeyDown={handleKeyDown}
-        tabIndex={triggerMode() === 'click' ? 0 : undefined}
+        tabindex={triggerMode() === 'click' ? 0 : undefined}
         aria-describedby={isOpen() ? tooltipId() : undefined}
-        class={cx('omm-tooltip-trigger', local.class)}
+        class={['omm-tooltip-trigger', props.class]}
         {...rest}
       >
-        {local.children}
+        {props.children}
       </button>
       <Show when={isOpen()}>
-        <div
-          ref={setTooltipRef}
-          id={tooltipId()}
-          role="tooltip"
-          class="omm-tooltip"
-          style={position()}
-        >
-          {local.content}
+        <div ref={tooltipEl} id={tooltipId()} role="tooltip" class="omm-tooltip" style={position()}>
+          {props.content}
         </div>
       </Show>
     </>

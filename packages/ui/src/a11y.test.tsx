@@ -217,7 +217,7 @@ describe('Progress/Spinner component accessibility', () => {
   test('Indeterminate progress lacks aria-valuenow', () => {
     const content = readFileSync(join(import.meta.dir, 'Progress.tsx'), 'utf-8');
     // Should check for conditional aria-valuenow (nullish coalescing)
-    expect(content).toMatch(/aria-valuenow=\{local\.value\s*\?\?/);
+    expect(content).toMatch(/aria-valuenow=\{props\.value\s*\?\?/);
   });
 });
 
@@ -373,6 +373,6 @@ describe('Keyboard navigation', () => {
 
   test('Interactive elements have tabindex', () => {
     const content = readFileSync(join(import.meta.dir, 'Tabs.tsx'), 'utf-8');
-    expect(content).toContain('tabIndex');
+    expect(content).toContain('tabindex');
   });
 });

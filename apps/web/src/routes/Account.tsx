@@ -1,6 +1,6 @@
 import { Alert, Button, Card, Spinner } from '@omm/ui';
-import { A, useNavigate } from '@solidjs/router';
-import type { JSX } from 'solid-js';
+import { useNavigate } from '@solidjs/router';
+import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 import { AccountSettings } from '../components/AccountSettings.tsx';
 import { fmt, t } from '../lib/i18n.ts';
@@ -17,9 +17,9 @@ export default function Account(): JSX.Element {
     return (
       <Card title={t('auth.account.heading')} headingLevel={1}>
         <p class="text-fg-muted">{t('auth.account.loginPrompt')}</p>
-        <A href="/login">
+        <a href="/login">
           <Button variant="primary">{t('nav.login')}</Button>
-        </A>
+        </a>
       </Card>
     );
   }
@@ -57,7 +57,12 @@ export default function Account(): JSX.Element {
       <Button
         variant="ghost"
         disabled={logout.isPending}
-        onClick={() => logout.mutate(undefined, { onSuccess: () => navigate('/') })}
+        onClick={() =>
+          void logout.mutate().then(
+            () => navigate('/'),
+            () => undefined,
+          )
+        }
       >
         {t('auth.account.logout')}
       </Button>

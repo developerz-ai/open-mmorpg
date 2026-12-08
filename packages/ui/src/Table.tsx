@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
-import { cx } from './cx.ts';
 
 /** One column: a header cell and a per-row cell renderer. */
 export interface Column<T> {
@@ -32,7 +31,7 @@ export function Table<T>(props: TableProps<T>): JSX.Element {
      * pointer (WCAG 2.1.1); the label names the region a keyboard user has
      * just landed in. */
     <section class="table-scroll" tabindex={0} aria-label={props.scrollLabel ?? 'Table'}>
-      <table class={cx('table', props.class)}>
+      <table class={['table', props.class]}>
         <thead>
           <tr>
             <For each={props.columns}>{(col) => <th>{col.header}</th>}</For>

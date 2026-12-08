@@ -1,5 +1,5 @@
 import { Alert, Card, Spinner } from '@omm/ui';
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { For, Match, Show, Switch } from 'solid-js';
 import type { ShopItem } from '../lib/cashShop.ts';
 import { errorKey } from '../lib/errors.ts';
@@ -31,8 +31,7 @@ export function ShopGrid(props: ShopGridProps): JSX.Element {
         <div class="shop-grid__filters">
           <button
             type="button"
-            class="chip"
-            classList={{ active: props.selectedCategory === '' }}
+            class={['chip', { active: props.selectedCategory === '' }]}
             onClick={() => props.onCategoryChange('')}
           >
             {t('cashShop.allCategories')}
@@ -41,8 +40,7 @@ export function ShopGrid(props: ShopGridProps): JSX.Element {
             {(category) => (
               <button
                 type="button"
-                class="chip"
-                classList={{ active: props.selectedCategory === category }}
+                class={['chip', { active: props.selectedCategory === category }]}
                 onClick={() => props.onCategoryChange(category)}
               >
                 {t(`cashShop.category.${category}`)}

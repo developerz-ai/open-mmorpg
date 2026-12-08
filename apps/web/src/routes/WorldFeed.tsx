@@ -1,19 +1,19 @@
 import { Alert, Button, Card, Select, SelectOption, Spinner } from '@omm/ui';
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import {
   createEffect,
   createMemo,
   createSignal,
   For,
   Match,
-  onCleanup,
-  onMount,
+  onSettled,
   Show,
   Switch,
 } from 'solid-js';
 import { FeedItem } from '../components/FeedItem.tsx';
 import { errorKey } from '../lib/errors.ts';
 import { t } from '../lib/i18n.ts';
+import { settledData } from '../queries/settled.ts';
 import { useFeed } from '../queries/useFeed.ts';
 
 /** Event type filter options */
@@ -38,10 +38,9 @@ export default function WorldFeed(): JSX.Element {
   const [lastSeenIds, setLastSeenIds] = createSignal<Set<string>>(new Set());
   const [highlightedId, setHighlightedId] = createSignal<string | null>(null);
   const [autoRefresh, setAutoRefresh] = createSignal(true);
-  let refreshTimer: ReturnType<typeof setInterval> | undefined;
 
   // Check URL hash for permalink on mount
-  onMount(() => {
+  onSettled(() => {
     const hash = window.location.hash.slice(1); // Remove #
     if (hash) {
       setHighlightedId(hash);
@@ -50,41 +49,39 @@ export default function WorldFeed(): JSX.Element {
   });
 
   // Set up auto-refresh
-  createEffect(() => {
-    if (autoRefresh() && !feed.isPending && !feed.isError) {
-      refreshTimer = setInterval(() => {
+  createEffect(
+    () => autoRefresh() && !feed.isPending && !feed.isError,
+    (active) => {
+      if (!active) return;
+      const refreshTimer = setInterval(() => {
         // Store current feed IDs as "last seen"
-        if (feed.data) {
-          setLastSeenIds(new Set(feed.data.map((e) => e.id)));
+        const entries = settledData(feed);
+        if (entries) {
+          setLastSeenIds(new Set(entries.map((e) => e.id)));
         }
         // Refetch will happen automatically via TanStack Query's refetchOnMount behavior
         // For explicit refresh, we'd need to expose a refetch function from useFeed
       }, AUTO_REFRESH_INTERVAL);
-    } else {
-      if (refreshTimer) {
-        clearInterval(refreshTimer);
-        refreshTimer = undefined;
-      }
-    }
-
-    onCleanup(() => {
-      if (refreshTimer) {
-        clearInterval(refreshTimer);
-      }
-    });
-  });
+      return () => clearInterval(refreshTimer);
+    },
+  );
 
   // Reset page on filter change
-  createEffect(() => {
-    setPage(1);
-  });
+  createEffect(
+    eventType,
+    () => {
+      setPage(1);
+    },
+    { defer: true },
+  );
 
   // Filter by event type
   const filteredFeed = createMemo(() => {
-    if (feed.data === undefined) return [];
+    const entries = settledData(feed);
+    if (entries === undefined) return [];
     const filter = eventType();
-    if (filter === 'all') return feed.data;
-    return feed.data.filter((entry) => entry.kind === filter);
+    if (filter === 'all') return entries;
+    return entries.filter((entry) => entry.kind === filter);
   });
 
   // Mark new items (items not in lastSeenIds)
@@ -96,16 +93,17 @@ export default function WorldFeed(): JSX.Element {
   });
 
   // Find highlighted event and set its page
-  createEffect(() => {
-    const highlighted = highlightedId();
-    if (highlighted && feedWithNewStatus().length > 0) {
-      const index = feedWithNewStatus().findIndex((e) => e.id === highlighted);
+  createEffect(
+    () => {
+      const highlighted = highlightedId();
+      return highlighted ? feedWithNewStatus().findIndex((e) => e.id === highlighted) : -1;
+    },
+    (index) => {
       if (index >= 0) {
-        const targetPage = Math.floor(index / ITEMS_PER_PAGE) + 1;
-        setPage(targetPage);
+        setPage(Math.floor(index / ITEMS_PER_PAGE) + 1);
       }
-    }
-  });
+    },
+  );
 
   // Pagination
   const totalPages = createMemo(() => Math.ceil(feedWithNewStatus().length / ITEMS_PER_PAGE) || 1);
@@ -154,7 +152,7 @@ export default function WorldFeed(): JSX.Element {
         <Button
           variant="ghost"
           onClick={() => setAutoRefresh((v) => !v)}
-          aria-pressed={autoRefresh()}
+          aria-pressed={autoRefresh() ? 'true' : 'false'}
         >
           {autoRefresh() ? t('feed.autoRefresh.on') : t('feed.autoRefresh.off')}
         </Button>

@@ -9,11 +9,12 @@ import {
   Table,
   TextField,
 } from '@omm/ui';
-import { A, useParams } from '@solidjs/router';
-import type { JSX } from 'solid-js';
-import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
+import { useParams } from '@solidjs/router';
+import type { JSX } from '@solidjs/web';
+import { createEffect, createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import type { Guild } from '../lib/armory.ts';
 import { fmt, t } from '../lib/i18n.ts';
+import { settledData } from '../queries/settled.ts';
 import { useGuild } from '../queries/useArmory.ts';
 
 type MemberRow = Guild['members'][number];
@@ -22,7 +23,7 @@ const columns: Column<MemberRow>[] = [
   {
     key: 'name',
     header: t('armory.guild.member'),
-    cell: (r) => <A href={`/armory/character/${encodeURIComponent(r.name)}`}>{r.name}</A>,
+    cell: (r) => <a href={`/armory/character/${encodeURIComponent(r.name)}`}>{r.name}</a>,
   },
   { key: 'rank', header: t('armory.guild.rank'), cell: (r) => r.rank },
   { key: 'level', header: t('armory.guild.level'), cell: (r) => fmt.integer(r.level) },
@@ -49,24 +50,30 @@ export default function GuildPage(): JSX.Element {
   const MEMBERS_PER_PAGE = 25;
 
   // Reset page on filter change
-  createMemo(() => {
-    setPage(1);
-  });
+  createEffect(
+    () => [searchQuery(), rankFilter()],
+    () => {
+      setPage(1);
+    },
+    { defer: true },
+  );
 
   // Extract unique ranks from the member list
   const availableRanks = createMemo(() => {
-    if (!query.data) return [];
-    const ranks = new Set(query.data.members.map((m) => m.rank));
+    const guild = settledData(query);
+    if (!guild) return [];
+    const ranks = new Set(guild.members.map((m) => m.rank));
     return Array.from(ranks).sort();
   });
 
   // Filter members by search query and rank
   const filteredMembers = createMemo(() => {
-    if (!query.data) return [];
+    const guild = settledData(query);
+    if (!guild) return [];
     const query2 = searchQuery().toLowerCase();
     const rank = rankFilter();
 
-    return query.data.members.filter((m) => {
+    return guild.members.filter((m) => {
       const matchesSearch =
         query2 === '' ||
         m.name.toLowerCase().includes(query2) ||

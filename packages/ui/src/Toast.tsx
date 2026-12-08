@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js';
-import { createEffect, createSignal, For, Show, splitProps } from 'solid-js';
-import { cx } from './cx.ts';
+import type { JSX } from '@solidjs/web';
+import { createEffect, createSignal, For, omit, Show } from 'solid-js';
 
 export type ToastTone = 'success' | 'error' | 'warning' | 'info';
 
@@ -25,25 +24,18 @@ export interface ToastProps {
  * with optional action button. Managed by ToastContainer.
  */
 export function Toast(props: ToastProps): JSX.Element {
-  const [local, rest] = splitProps(props, [
-    'tone',
-    'duration',
-    'action',
-    'onDismiss',
-    'class',
-    'children',
-  ]);
+  const rest = omit(props, 'tone', 'duration', 'action', 'onDismiss', 'class', 'children');
 
-  const tone = () => local.tone ?? 'info';
-  const duration = () => local.duration ?? 5000;
+  const tone = () => props.tone ?? 'info';
+  const duration = () => props.duration ?? 5000;
   const [isVisible, setIsVisible] = createSignal(true);
 
   // Auto-dismiss timer
-  createEffect(() => {
-    if (duration() === 0) return;
+  createEffect(duration, (ms) => {
+    if (ms === 0) return;
     const timer = setTimeout(() => {
       handleDismiss();
-    }, duration());
+    }, ms);
     return () => clearTimeout(timer);
   });
 
@@ -51,28 +43,32 @@ export function Toast(props: ToastProps): JSX.Element {
     setIsVisible(false);
     // Wait for exit animation before calling onDismiss
     setTimeout(() => {
-      local.onDismiss?.();
+      props.onDismiss?.();
     }, 150);
   };
 
   const handleAction = () => {
-    local.action?.onClick();
+    props.action?.onClick();
     handleDismiss();
   };
 
   return (
     <div
-      class={cx('omm-toast', `omm-toast--${tone()}`, local.class)}
-      classList={{ 'omm-toast--exiting': !isVisible() }}
+      class={[
+        'omm-toast',
+        `omm-toast--${tone()}`,
+        props.class,
+        { 'omm-toast--exiting': !isVisible() },
+      ]}
       role="status"
       aria-live="polite"
       {...rest}
     >
-      <div class="omm-toast__content">{local.children}</div>
+      <div class="omm-toast__content">{props.children}</div>
       <div class="omm-toast__actions">
-        <Show when={local.action}>
+        <Show when={props.action}>
           <button type="button" class="omm-toast__action" onClick={handleAction}>
-            {local.action?.label}
+            {props.action?.label}
           </button>
         </Show>
         <button
@@ -114,22 +110,22 @@ export interface ToastContainerProps {
  * enter/exit animations. Manage toasts array in parent state.
  */
 export function ToastContainer(props: ToastContainerProps): JSX.Element {
-  const [local, rest] = splitProps(props, ['toasts', 'onDismiss', 'position', 'class']);
+  const rest = omit(props, 'toasts', 'onDismiss', 'position', 'class');
 
-  const position = () => local.position ?? 'bottom-right';
+  const position = () => props.position ?? 'bottom-right';
 
   return (
     <div
-      class={cx('omm-toast-container', `omm-toast-container--${position()}`, local.class)}
+      class={['omm-toast-container', `omm-toast-container--${position()}`, props.class]}
       {...rest}
     >
-      <For each={local.toasts}>
+      <For each={props.toasts}>
         {(toast) => (
           <Toast
             tone={toast.tone}
             duration={toast.duration}
             action={toast.action}
-            onDismiss={() => local.onDismiss(toast.id)}
+            onDismiss={() => props.onDismiss(toast.id)}
           >
             {toast.children}
           </Toast>

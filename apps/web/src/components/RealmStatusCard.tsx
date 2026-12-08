@@ -1,5 +1,5 @@
 import { Badge, Card, Spinner } from '@omm/ui';
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 import { fmt, t } from '../lib/i18n.ts';
 import { useRealmStatus } from '../queries/useRealmStatus.ts';

@@ -1,6 +1,7 @@
 /* @refresh reload */
+
+import { render } from '@solidjs/web';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
-import { render } from 'solid-js/web';
 import { App } from './App.tsx';
 import { config } from './config.ts';
 import { applyBrand } from './lib/brand.ts';

@@ -1,4 +1,4 @@
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { config } from '../config.ts';
 import { t } from '../lib/i18n.ts';
 

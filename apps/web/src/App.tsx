@@ -1,6 +1,6 @@
-import { Route, Router } from '@solidjs/router';
-import type { JSX } from 'solid-js';
-import { lazy, Show } from 'solid-js';
+import { createRouter, type RouteDefinition } from '@solidjs/router';
+import type { JSX } from '@solidjs/web';
+import { lazy } from 'solid-js';
 import { AppLayout } from './components/AppLayout.tsx';
 import { isEnabled } from './lib/features.ts';
 import { Home } from './routes/Home.tsx';
@@ -19,36 +19,35 @@ const AuctionHouse = lazy(() => import('./routes/AuctionHouse.tsx'));
 const CashShop = lazy(() => import('./routes/CashShop.tsx'));
 const WorldFeed = lazy(() => import('./routes/WorldFeed.tsx'));
 
+/** Routes for an optional surface — none when the operator has it switched off. */
+function when(flag: Parameters<typeof isEnabled>[0], routes: RouteDefinition[]): RouteDefinition[] {
+  return isEnabled(flag) ? routes : [];
+}
+
 /**
  * The SPA router. Shared chrome lives in `AppLayout`; each route is thin
  * (parse → hook → render). Optional surfaces are gated by operator feature
  * flags — a disabled surface has no route, mirroring the off endpoint.
  */
+const Router = createRouter({
+  routes: [
+    { path: '/', component: Home },
+    { path: '/login', component: Login },
+    ...when('registrationOpen', [{ path: '/register', component: Register }]),
+    { path: '/downloads', component: Downloads },
+    { path: '/account', component: Account },
+    ...when('armoryPublic', [
+      { path: '/armory', component: Armory },
+      { path: '/armory/character/:name', component: CharacterPage },
+      { path: '/armory/guild/:name', component: GuildPage },
+    ]),
+    ...when('auctionHouse', [{ path: '/auction', component: AuctionHouse }]),
+    ...when('cashShop', [{ path: '/shop', component: CashShop }]),
+    ...when('worldFeed', [{ path: '/feed', component: WorldFeed }]),
+    { path: '*404', component: NotFound },
+  ],
+});
+
 export function App(): JSX.Element {
-  return (
-    <Router root={AppLayout}>
-      <Route path="/" component={Home} />
-      <Route path="/login" component={Login} />
-      <Show when={isEnabled('registrationOpen')}>
-        <Route path="/register" component={Register} />
-      </Show>
-      <Route path="/downloads" component={Downloads} />
-      <Route path="/account" component={Account} />
-      <Show when={isEnabled('armoryPublic')}>
-        <Route path="/armory" component={Armory} />
-        <Route path="/armory/character/:name" component={CharacterPage} />
-        <Route path="/armory/guild/:name" component={GuildPage} />
-      </Show>
-      <Show when={isEnabled('auctionHouse')}>
-        <Route path="/auction" component={AuctionHouse} />
-      </Show>
-      <Show when={isEnabled('cashShop')}>
-        <Route path="/shop" component={CashShop} />
-      </Show>
-      <Show when={isEnabled('worldFeed')}>
-        <Route path="/feed" component={WorldFeed} />
-      </Show>
-      <Route path="*" component={NotFound} />
-    </Router>
-  );
+  return <Router>{(props) => <AppLayout>{props.children}</AppLayout>}</Router>;
 }

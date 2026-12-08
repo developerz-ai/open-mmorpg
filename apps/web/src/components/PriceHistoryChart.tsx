@@ -1,4 +1,4 @@
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import type { PricePoint } from '../lib/auction.ts';
 import { fmt, t } from '../lib/i18n.ts';

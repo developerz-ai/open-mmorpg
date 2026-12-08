@@ -1,5 +1,5 @@
 import { Alert, Button, Card, TextField } from '@omm/ui';
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { authMessageKey } from '../lib/auth.ts';
 import { t } from '../lib/i18n.ts';
@@ -22,16 +22,15 @@ export function PasswordSettingsForm(): JSX.Element {
       return;
     }
     setMismatch(false);
-    password.mutate(
-      { currentPassword: currentPassword(), newPassword: newPassword() },
-      {
-        onSuccess: () => {
-          setPasswordChanged(true);
-          setCurrentPassword('');
-          setNewPassword('');
-          setConfirmPassword('');
-        },
+    // A failure is rendered from `password.isError`.
+    void password.mutate({ currentPassword: currentPassword(), newPassword: newPassword() }).then(
+      () => {
+        setPasswordChanged(true);
+        setCurrentPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
       },
+      () => undefined,
     );
   };
 
@@ -65,7 +64,7 @@ export function PasswordSettingsForm(): JSX.Element {
           type="password"
           autocomplete="new-password"
           required
-          minLength={8}
+          minlength={8}
           label={t('auth.account.settings.newPassword')}
           value={newPassword()}
           onInput={(e) => {
@@ -79,7 +78,7 @@ export function PasswordSettingsForm(): JSX.Element {
           type="password"
           autocomplete="new-password"
           required
-          minLength={8}
+          minlength={8}
           label={t('auth.account.settings.confirmPassword')}
           value={confirmPassword()}
           onInput={(e) => {

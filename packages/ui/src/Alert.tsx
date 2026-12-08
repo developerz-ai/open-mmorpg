@@ -1,5 +1,4 @@
-import type { JSX } from 'solid-js';
-import { cx } from './cx.ts';
+import type { JSX } from '@solidjs/web';
 
 /** Severity of the alert — selects the accent border token. */
 export type AlertTone = 'error' | 'info' | 'success';
@@ -15,7 +14,7 @@ export function Alert(props: AlertProps): JSX.Element {
   const tone = (): AlertTone => props.tone ?? 'info';
   return (
     <div
-      class={cx('alert', `alert--${tone()}`, props.class)}
+      class={['alert', `alert--${tone()}`, props.class]}
       role={tone() === 'error' ? 'alert' : 'status'}
     >
       {props.children}

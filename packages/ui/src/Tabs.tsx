@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js';
-import { createContext, createEffect, createMemo, Show, splitProps, useContext } from 'solid-js';
-import { cx } from './cx.ts';
+import type { JSX } from '@solidjs/web';
+import { createContext, createEffect, createMemo, omit, Show, useContext } from 'solid-js';
 
 interface TabsContextValue {
   value: () => string | undefined;
@@ -35,7 +34,7 @@ export interface TabsProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, 'onC
  * Enter/Space selects.
  */
 export function Tabs(props: TabsProps) {
-  const [local, rest] = splitProps(props, ['value', 'onChange', 'class', 'children']);
+  const rest = omit(props, 'value', 'onChange', 'class', 'children');
 
   const tabs: { value: string; element: HTMLButtonElement }[] = [];
 
@@ -49,14 +48,14 @@ export function Tabs(props: TabsProps) {
 
   const focusNext = (direction: 1 | -1) => {
     if (tabs.length === 0) return;
-    const currentIdx = tabs.findIndex((t) => t.value === local.value);
+    const currentIdx = tabs.findIndex((t) => t.value === props.value);
     let nextIdx = currentIdx + direction;
     if (nextIdx < 0) nextIdx = tabs.length - 1;
     if (nextIdx >= tabs.length) nextIdx = 0;
     const nextTab = tabs[nextIdx];
     if (nextTab) {
       nextTab.element.focus();
-      local.onChange(nextTab.value);
+      props.onChange(nextTab.value);
     }
   };
 
@@ -65,7 +64,7 @@ export function Tabs(props: TabsProps) {
     const first = tabs[0];
     if (first) {
       first.element.focus();
-      local.onChange(first.value);
+      props.onChange(first.value);
     }
   };
 
@@ -74,13 +73,13 @@ export function Tabs(props: TabsProps) {
     const last = tabs[tabs.length - 1];
     if (last) {
       last.element.focus();
-      local.onChange(last.value);
+      props.onChange(last.value);
     }
   };
 
   const contextValue: TabsContextValue = {
-    value: () => local.value,
-    select: (value: string) => local.onChange(value),
+    value: () => props.value,
+    select: (value: string) => props.onChange(value),
     registerTab,
     focusNext,
     focusFirst,
@@ -88,11 +87,11 @@ export function Tabs(props: TabsProps) {
   };
 
   return (
-    <TabsContext.Provider value={contextValue}>
-      <div class={cx('tabs', local.class)} {...rest}>
-        {local.children}
+    <TabsContext value={contextValue}>
+      <div class={['tabs', props.class]} {...rest}>
+        {props.children}
       </div>
-    </TabsContext.Provider>
+    </TabsContext>
   );
 }
 
@@ -102,10 +101,10 @@ export interface TabListProps extends JSX.HTMLAttributes<HTMLDivElement> {}
  * Container for tab buttons. Renders with role="tablist" for accessibility.
  */
 export function TabList(props: TabListProps) {
-  const [local, rest] = splitProps(props, ['class', 'children']);
+  const rest = omit(props, 'class', 'children');
   return (
-    <div role="tablist" class={cx('tab-list', local.class)} {...rest}>
-      {local.children}
+    <div role="tablist" class={['tab-list', props.class]} {...rest}>
+      {props.children}
     </div>
   );
 }
@@ -120,25 +119,23 @@ export interface TabProps extends Omit<JSX.HTMLAttributes<HTMLButtonElement>, 'v
  * and selection, renders with full ARIA attributes.
  */
 export function Tab(props: TabProps) {
-  const [local, rest] = splitProps(props, ['value', 'class', 'children']);
+  const rest = omit(props, 'value', 'class', 'children');
   const ctx = useTabsContext();
   let elementRef: HTMLButtonElement | undefined;
 
-  createEffect(() => {
-    if (elementRef) {
-      const unregister = ctx.registerTab(local.value, elementRef);
-      return unregister;
-    }
-  });
+  createEffect(
+    () => props.value,
+    (value) => (elementRef ? ctx.registerTab(value, elementRef) : undefined),
+  );
 
-  const isSelected = createMemo(() => ctx.value() === local.value);
+  const isSelected = createMemo(() => ctx.value() === props.value);
 
-  const handleClick = () => ctx.select(local.value);
+  const handleClick = () => ctx.select(props.value);
 
   const handleKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      ctx.select(local.value);
+      ctx.select(props.value);
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
       ctx.focusNext(1);
@@ -154,8 +151,8 @@ export function Tab(props: TabProps) {
     }
   };
 
-  const tabId = () => `tab-${local.value}`;
-  const panelId = () => `tabpanel-${local.value}`;
+  const tabId = () => `tab-${props.value}`;
+  const panelId = () => `tabpanel-${props.value}`;
 
   return (
     <button
@@ -165,13 +162,13 @@ export function Tab(props: TabProps) {
       id={tabId()}
       aria-selected={isSelected() ? 'true' : 'false'}
       aria-controls={panelId()}
-      tabIndex={isSelected() ? 0 : -1}
-      class={cx('tab', isSelected() && 'tab--selected', local.class)}
+      tabindex={isSelected() ? 0 : -1}
+      class={['tab', isSelected() && 'tab--selected', props.class]}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       {...rest}
     >
-      {local.children}
+      {props.children}
     </button>
   );
 }
@@ -186,13 +183,13 @@ export interface TabPanelProps extends JSX.HTMLAttributes<HTMLDivElement> {
  * with role="tabpanel" and proper ARIA linkage to its tab.
  */
 export function TabPanel(props: TabPanelProps) {
-  const [local, rest] = splitProps(props, ['value', 'class', 'children']);
+  const rest = omit(props, 'value', 'class', 'children');
   const ctx = useTabsContext();
 
-  const isSelected = createMemo(() => ctx.value() === local.value);
+  const isSelected = createMemo(() => ctx.value() === props.value);
 
-  const tabId = () => `tab-${local.value}`;
-  const panelId = () => `tabpanel-${local.value}`;
+  const tabId = () => `tab-${props.value}`;
+  const panelId = () => `tabpanel-${props.value}`;
 
   return (
     <Show when={isSelected()}>
@@ -200,10 +197,10 @@ export function TabPanel(props: TabPanelProps) {
         role="tabpanel"
         id={panelId()}
         aria-labelledby={tabId()}
-        class={cx('tab-panel', local.class)}
+        class={['tab-panel', props.class]}
         {...rest}
       >
-        {local.children}
+        {props.children}
       </div>
     </Show>
   );

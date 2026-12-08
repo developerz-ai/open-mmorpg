@@ -1,6 +1,5 @@
 import { Button, Card } from '@omm/ui';
-import { A } from '@solidjs/router';
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { DownloadVerifier } from '../components/DownloadVerifier.tsx';
 import { getAllDownloads } from '../lib/downloads.ts';
@@ -80,9 +79,9 @@ export default function Downloads(): JSX.Element {
       <DownloadVerifier downloads={downloads} />
 
       <div class="actions">
-        <A href="/">
+        <a href="/">
           <Button variant="ghost">{t('downloads.backToHome')}</Button>
-        </A>
+        </a>
       </div>
     </div>
   );

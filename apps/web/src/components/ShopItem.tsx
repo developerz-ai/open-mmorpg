@@ -1,5 +1,5 @@
 import { Badge, Button, Card, Spinner } from '@omm/ui';
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { ShopItem as ShopItemType } from '../lib/cashShop.ts';
 import { t } from '../lib/i18n.ts';

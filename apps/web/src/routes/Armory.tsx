@@ -1,6 +1,6 @@
 import { Button, Card, TextField } from '@omm/ui';
 import { useNavigate } from '@solidjs/router';
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { t } from '../lib/i18n.ts';
 

@@ -1,7 +1,6 @@
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { Dynamic } from '@solidjs/web';
 import { Show } from 'solid-js';
-import { Dynamic } from 'solid-js/web';
-import { cx } from './cx.ts';
 
 export interface CardProps {
   /** Optional heading rendered above the body. Caller passes a `t()`'d string. */
@@ -19,7 +18,7 @@ export interface CardProps {
 /** A raised surface panel. Presentational only — no data, no strings of its own. */
 export function Card(props: CardProps): JSX.Element {
   return (
-    <section class={cx('card', props.class)}>
+    <section class={['card', props.class]}>
       <Show when={props.title}>
         <Dynamic component={props.headingLevel === 1 ? 'h1' : 'h2'} class="card__title">
           {props.title}
