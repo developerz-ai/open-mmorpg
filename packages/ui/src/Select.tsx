@@ -167,9 +167,6 @@ export function Select(props: SelectProps) {
       <label class="field__label" id={labelId()} for={props.id} onClick={() => triggerEl?.focus()}>
         {props.label}
       </label>
-      {/* biome-ignore lint/a11y/useFocusableInteractive: focusable via `tabindex` —
-       * Solid 2 spells built-in attributes lowercase, which this rule (it looks
-       * for React's `tabIndex`) does not recognise. */}
       <div
         ref={triggerEl}
         id={props.id}
@@ -246,7 +243,6 @@ export function SelectOption(props: SelectOptionProps) {
   };
 
   return (
-    // biome-ignore lint/a11y/useFocusableInteractive: focusable via lowercase `tabindex` (see the trigger above).
     <div
       ref={elementRef}
       role="option"

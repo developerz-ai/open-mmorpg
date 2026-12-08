@@ -30,6 +30,7 @@ export function Table<T>(props: TableProps<T>): JSX.Element {
      * `<section>` (implicit role=region) make that scroll reachable without a
      * pointer (WCAG 2.1.1); the label names the region a keyboard user has
      * just landed in. */
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be keyboard-focusable (WCAG 2.1.1).
     <section class="table-scroll" tabindex={0} aria-label={props.scrollLabel ?? 'Table'}>
       <table class={['table', props.class]}>
         <thead>
