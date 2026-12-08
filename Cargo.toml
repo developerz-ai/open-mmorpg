@@ -58,10 +58,10 @@ omm-modules = { path = "crates/modules" }
 # Bevy — consumed as individual sub-crates (not the umbrella `bevy`) so the
 # engine ships only what it uses and boots headless with no GPU/windowing.
 # The headless core needs: app lifecycle, ECS, reflection, fixed-timestep time.
-bevy_app = { version = "0.19", default-features = false, features = ["bevy_reflect", "std"] }
-bevy_ecs = { version = "0.19", default-features = false, features = ["bevy_reflect", "std", "multi_threaded"] }
-bevy_reflect = { version = "0.19", default-features = false, features = ["std"] }
-bevy_time = { version = "0.19", default-features = false, features = ["std"] }
+bevy_app = { version = "0.20", default-features = false, features = ["bevy_reflect", "std"] }
+bevy_ecs = { version = "0.20", default-features = false, features = ["bevy_reflect", "std", "multi_threaded"] }
+bevy_reflect = { version = "0.20", default-features = false, features = ["std"] }
+bevy_time = { version = "0.20", default-features = false, features = ["std"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
@@ -72,11 +72,11 @@ async-trait = "0.1"
 axum = "0.8"
 # Gateway edge crypto/util: signed session tokens (HMAC-SHA256), constant-time
 # MAC comparison, base64url token encoding, random nonces. Light, well-known.
-hmac = "0.12"
-sha2 = "0.10"
+hmac = "0.13"
+sha2 = "0.11"
 subtle = "2.6"
-base64 = "0.22"
-rand = "0.9"
+base64 = "0.23"
+rand = "0.10"
 # Tower utilities (ServiceExt::oneshot) for handler tests without a live socket.
 tower = "0.5"
 http-body-util = "0.1"
@@ -84,10 +84,10 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 proptest = "1"
 # Bench-only (load-bench), inherited as a dev-dependency.
-criterion = "0.5"
+criterion = "0.8"
 # Durable store: sqlx over the Postgres wire (YugabyteDB in prod, plain Postgres in dev).
 # rustls (no system OpenSSL); runtime queries + compile-time-embedded migrations.
-sqlx = { version = "0.8", default-features = false, features = [
+sqlx = { version = "0.9", default-features = false, features = [
   "runtime-tokio",
   "tls-rustls",
   "postgres",
@@ -96,7 +96,7 @@ sqlx = { version = "0.8", default-features = false, features = [
 ] }
 # Sandbox VM for untrusted operator content scripts. Minimal features: a
 # Cranelift-compiled runtime with fuel metering — no WASI, no networking.
-wasmtime = { version = "48.0.8", default-features = false, features = [
+wasmtime = { version = "51.0.1", default-features = false, features = [
   "cranelift",
   "runtime",
   "std",
