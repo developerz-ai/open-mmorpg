@@ -108,5 +108,11 @@ jobs:
         run: bun run typecheck
       - name: test
         run: bun test
+      # Solid's dev build (served by `vite dev`) throws on a signal write in an owned scope; the
+      # unit tests resolve production conditions and never see it.
+      - name: install chromium
+        run: bunx playwright install --with-deps chromium
+      - name: dev-console e2e
+        run: bun run --filter @omm/web test:e2e e2e/dev-console.e2e.ts
       - name: build web
         run: bun run --filter @omm/web build
