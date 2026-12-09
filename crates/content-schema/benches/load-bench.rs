@@ -3,8 +3,9 @@
 // them — but a load failure in a bench SHOULD panic loudly, exactly like a test.
 #![allow(clippy::unwrap_used)]
 
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use criterion::{criterion_group, criterion_main, Criterion};
 use omm_content_schema::{load_manifest, validate};
+use std::hint::black_box;
 
 /// A minimal manifest for baseline testing. Uses `r##"…"`## so the hex colors
 /// (`"#4a90e2"`) inside the realistic manifest can't prematurely close the raw
