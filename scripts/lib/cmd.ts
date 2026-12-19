@@ -31,7 +31,8 @@ export function runInherit(cmd: string[], opts: RunOpts = {}): number {
     stdout: 'inherit',
     stderr: 'inherit',
   });
-  return proc.exitCode;
+  // A signal-ended process has no exit code (null since bun-types 1.5): count it as a failure.
+  return proc.exitCode ?? 1;
 }
 
 /** Run a command, capturing stdout/stderr. Never throws on non-zero. */
@@ -43,7 +44,7 @@ export function run(cmd: string[], opts: RunOpts = {}): RunResult {
     stderr: 'pipe',
   });
   return {
-    code: proc.exitCode,
+    code: proc.exitCode ?? 1, // null when a signal ended it: a failure
     stdout: proc.stdout.toString(),
     stderr: proc.stderr.toString(),
   };
