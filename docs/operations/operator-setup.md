@@ -87,7 +87,7 @@ bun run --filter @omm/web build
 For containerized deployments:
 
 ```dockerfile
-FROM oven/bun:1 AS build
+FROM oven/bun:1.5.0 AS build
 WORKDIR /app
 COPY . .
 RUN bun install && bun run build

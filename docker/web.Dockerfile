@@ -1,7 +1,7 @@
 # Operator website: build the Solid SPA with Bun, serve the static bundle with nginx.
 #   docker build -f docker/web.Dockerfile -t omm-web .
 # syntax=docker/dockerfile:1
-FROM oven/bun:1 AS builder
+FROM oven/bun:1.5.0 AS builder
 WORKDIR /build
 COPY package.json bun.lock ./
 COPY apps/web/package.json apps/web/package.json
