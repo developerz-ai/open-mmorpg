@@ -3,20 +3,17 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fromRoot } from './paths.ts';
 
-// Source-contract guard only: actual Linux Chromium runs remain separate CI proof.
-// CI runs the BASE web job — four unconditional commands. The platform merge
-// gate refuses added run: steps from platform PRs, so browser execution is not
-// CI-enforced here; an authorized maintainer PR restores the e2e steps and
-// re-extends this guard's job contract in the same change (recipe:
-// docs/specs/web-client/testing-dx). This file pins that base job against
-// silent mutation, plus the CI-ready Playwright wiring the restored steps rely on.
-const EXISTING_WEB_CMDS = [
+// Source-contract guard for the web job: every command below runs once, whole and unconditional,
+// so no browser spec can drop out of CI again (a file name after `test:e2e` leaves the rest unrun).
+// The browser runs themselves are the CI job's proof, not this file's.
+const REQUIRED_CMDS = [
   'bun run lint',
   'bun run typecheck',
   'bun test',
+  'bun run --filter @omm/web test:e2e',
+  'bun run --filter @omm/web test:e2e:shop',
   'bun run --filter @omm/web build',
 ];
-const REQUIRED_CMDS = EXISTING_WEB_CMDS;
 
 type Fields = Record<string, string>;
 interface Step {
@@ -149,7 +146,7 @@ for (const cmd of REQUIRED_CMDS) {
   for (const field of ['if: false', 'continue-on-error: true', 'shell: bash {0}']) {
     rejectWorkflow(`${field} on ${cmd}`, workflow.replace(run, `        ${field}\n${run}`));
   }
-  for (const suffix of [' || true', '; exit 0', ' --update-snapshots', ' -u']) {
+  for (const suffix of [' || true', '; exit 0', ' --update-snapshots', ' -u', ' e2e/x.e2e.ts']) {
     rejectWorkflow(`${suffix} on ${cmd}`, workflow.replace(run, `        run: ${cmd}${suffix}\n`));
   }
 }
