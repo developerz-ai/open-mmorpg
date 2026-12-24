@@ -7,6 +7,7 @@ import { expect, test } from '@playwright/test';
  * - Fixed viewport (1280x800)
  * - Reduced motion disabled
  * - UTC timezone
+ * - Fixed clock (the feed prints relative times)
  * → playwright.config.ts
  *
  * Run: `bun run test:e2e visual.e2e.ts`
@@ -14,6 +15,8 @@ import { expect, test } from '@playwright/test';
  */
 
 test.describe('visual regression', () => {
+  test.beforeEach(({ page }) => page.clock.setFixedTime('2026-07-05T12:00:00Z'));
+
   test('home page - brand, realm status, and navigation', async ({ page }) => {
     await page.goto('/');
     // Wait for realm status / brand content to render

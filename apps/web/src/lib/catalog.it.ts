@@ -17,6 +17,7 @@ export const it: Catalog = {
     downloads: 'Download',
     armory: 'Arsenale',
     auction: "Casa d'asta",
+    cashShop: 'Negozio',
     feed: 'Feed del mondo',
     login: 'Accedi',
     register: 'Crea account',
@@ -61,6 +62,12 @@ export const it: Catalog = {
     validation: 'Il reame ha inviato qualcosa di inatteso. Questo è un bug — per favore, segnala.',
     auth: 'La tua sessione è scaduta. Per favore, accedi di nuovo.',
     unknown: 'Qualcosa è andato storto. Per favore, riprova.',
+  },
+  error: {
+    title: 'Si è verificato un errore in questa pagina',
+    message: 'Dettagli: {message}',
+    retry: 'Riprova',
+    refresh: 'Ricarica la pagina',
   },
   notFound: {
     heading: 'Perso nelle nebbie',
@@ -188,6 +195,25 @@ export const it: Catalog = {
     bought: '{item} acquistato per {price} oro.',
     empty: 'Nessuna offerta corrisponde alla tua ricerca.',
     priceHistory: 'Storico prezzi (media compra ora)',
+    filter: {
+      category: 'Categoria',
+      allCategories: 'Tutte',
+      minPrice: 'Prezzo minimo',
+      maxPrice: 'Prezzo massimo',
+    },
+    sort: {
+      label: 'Ordina per',
+      priceAsc: 'Prezzo crescente',
+      priceDesc: 'Prezzo decrescente',
+      quantity: 'Quantità decrescente',
+      timeRemaining: 'In scadenza',
+    },
+    pagination: {
+      page: 'Pagina {current} di {total}',
+      prev: 'Precedente',
+      next: 'Successivo',
+      showing: 'Visualizzati {start}–{end} di {total}',
+    },
   },
   feed: {
     filter: {

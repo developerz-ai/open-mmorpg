@@ -17,6 +17,7 @@ export const tr: Catalog = {
     downloads: 'İndirilenler',
     armory: 'Cephanelik',
     auction: 'Auction evi',
+    cashShop: 'Mağaza',
     feed: 'Dünya akışı',
     login: 'Giriş yap',
     register: 'Hesap oluştur',
@@ -61,6 +62,12 @@ export const tr: Catalog = {
     validation: 'Realm beklenmedik bir şey gönderdi. Bu bir hatadır — lütfen bildirin.',
     auth: 'Oturumunuz süresi doldu. Lütfen tekrar giriş yapın.',
     unknown: 'Bir şey yanlış gitti. Lütfen tekrar deneyin.',
+  },
+  error: {
+    title: 'Bu sayfada bir hata oluştu',
+    message: 'Ayrıntılar: {message}',
+    retry: 'Tekrar dene',
+    refresh: 'Sayfayı yenile',
   },
   notFound: {
     heading: 'Sislere kayboldunuz',
@@ -182,6 +189,25 @@ export const tr: Catalog = {
     bought: '{item} {price} altına satın alındı.',
     empty: 'Aramanızla eşleşen liste yok.',
     priceHistory: 'Fiyat geçmişi (ortalama şimdi al)',
+    filter: {
+      category: 'Kategori',
+      allCategories: 'Tümü',
+      minPrice: 'En düşük fiyat',
+      maxPrice: 'En yüksek fiyat',
+    },
+    sort: {
+      label: 'Sırala',
+      priceAsc: 'Fiyat: artan',
+      priceDesc: 'Fiyat: azalan',
+      quantity: 'Miktar: azalan',
+      timeRemaining: 'Yakında bitenler',
+    },
+    pagination: {
+      page: 'Sayfa {current} / {total}',
+      prev: 'Önceki',
+      next: 'Sonraki',
+      showing: '{total} kayıttan {start}–{end} gösteriliyor',
+    },
   },
   feed: {
     filter: {

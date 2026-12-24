@@ -24,6 +24,7 @@ export const de: Catalog = {
     downloads: 'Downloads',
     armory: 'Rüstungskammer',
     auction: 'Auktionshaus',
+    cashShop: 'Cash Shop',
     feed: 'Welt-Feed',
     login: 'Anmelden',
     register: 'Konto erstellen',
@@ -69,6 +70,12 @@ export const de: Catalog = {
     validation: 'Das Reich hat etwas Unerwartetes gesendet. Das ist ein Bug — bitte melde ihn.',
     auth: 'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.',
     unknown: 'Etwas ist schiefgelaufen. Bitte versuche es erneut.',
+  },
+  error: {
+    title: 'Auf dieser Seite ist ein Fehler aufgetreten',
+    message: 'Details: {message}',
+    retry: 'Erneut versuchen',
+    refresh: 'Seite neu laden',
   },
   notFound: {
     heading: 'In den Nebeln verloren',
@@ -196,6 +203,25 @@ export const de: Catalog = {
     bought: '{item} für {price} Gold gekauft.',
     empty: 'Keine Angebote passen zu deiner Suche.',
     priceHistory: 'Preisgeschichte (Durchschnitt Sofortkauf)',
+    filter: {
+      category: 'Kategorie',
+      allCategories: 'Alle',
+      minPrice: 'Mindestpreis',
+      maxPrice: 'Höchstpreis',
+    },
+    sort: {
+      label: 'Sortieren nach',
+      priceAsc: 'Preis: aufsteigend',
+      priceDesc: 'Preis: absteigend',
+      quantity: 'Menge: größte zuerst',
+      timeRemaining: 'Endet zuerst',
+    },
+    pagination: {
+      page: 'Seite {current} von {total}',
+      prev: 'Zurück',
+      next: 'Weiter',
+      showing: 'Zeige {start}–{end} von {total}',
+    },
   },
   feed: {
     filter: {

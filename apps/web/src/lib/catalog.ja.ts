@@ -17,6 +17,7 @@ export const ja: Catalog = {
     downloads: 'ダウンロード',
     armory: '武器庫',
     auction: 'オークションハウス',
+    cashShop: 'キャッシュショップ',
     feed: 'ワールドフィード',
     login: 'ログイン',
     register: 'アカウント作成',
@@ -61,6 +62,12 @@ export const ja: Catalog = {
     validation: 'レルムが予期しないものを送信しました。これはバグです — 報告してください。',
     auth: 'セッションが期限切れになりました。再度ログインしてください。',
     unknown: 'エラーが発生しました。もう一度お試しください。',
+  },
+  error: {
+    title: 'このページでエラーが発生しました',
+    message: '詳細: {message}',
+    retry: '再試行',
+    refresh: 'ページを再読み込み',
   },
   notFound: {
     heading: '霧の中で迷子',
@@ -182,6 +189,25 @@ export const ja: Catalog = {
     bought: '{item}を{price}ゴールドで購入しました。',
     empty: '検索条件に一致する出品がありません。',
     priceHistory: '価格履歴（平均即落価格）',
+    filter: {
+      category: 'カテゴリ',
+      allCategories: 'すべて',
+      minPrice: '最低価格',
+      maxPrice: '最高価格',
+    },
+    sort: {
+      label: '並べ替え',
+      priceAsc: '価格の安い順',
+      priceDesc: '価格の高い順',
+      quantity: '数量の多い順',
+      timeRemaining: '終了が近い順',
+    },
+    pagination: {
+      page: '{total} ページ中 {current} ページ',
+      prev: '前へ',
+      next: '次へ',
+      showing: '{total} 件中 {start}–{end} 件を表示',
+    },
   },
   feed: {
     filter: {

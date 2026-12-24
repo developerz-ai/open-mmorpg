@@ -17,6 +17,7 @@ export const zh: Catalog = {
     downloads: '下载',
     armory: '军械库',
     auction: '拍卖行',
+    cashShop: '商城',
     feed: '世界动态',
     login: '登录',
     register: '创建账户',
@@ -61,6 +62,12 @@ export const zh: Catalog = {
     validation: '领域发送了意外内容。这是一个错误 — 请报告它。',
     auth: '您的会话已过期。请重新登录。',
     unknown: '出了点问题。请再试一次。',
+  },
+  error: {
+    title: '此页面出现错误',
+    message: '详情：{message}',
+    retry: '重试',
+    refresh: '重新加载页面',
   },
   notFound: {
     heading: '在迷雾中迷失',
@@ -182,6 +189,20 @@ export const zh: Catalog = {
     bought: '以 {price} 金币购买了 {item}。',
     empty: '没有符合您搜索的拍卖。',
     priceHistory: '价格历史（平均一口价）',
+    filter: { category: '类别', allCategories: '全部', minPrice: '最低价格', maxPrice: '最高价格' },
+    sort: {
+      label: '排序方式',
+      priceAsc: '价格从低到高',
+      priceDesc: '价格从高到低',
+      quantity: '数量从多到少',
+      timeRemaining: '即将结束',
+    },
+    pagination: {
+      page: '第 {current} 页，共 {total} 页',
+      prev: '上一页',
+      next: '下一页',
+      showing: '显示第 {start}–{end} 条，共 {total} 条',
+    },
   },
   feed: {
     filter: {

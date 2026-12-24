@@ -17,6 +17,7 @@ export const ko: Catalog = {
     downloads: '다운로드',
     armory: '무기고',
     auction: '경매장',
+    cashShop: '캐시 샵',
     feed: '월드 피드',
     login: '로그인',
     register: '계정 만들기',
@@ -62,6 +63,12 @@ export const ko: Catalog = {
     validation: '영역이 예기치 않은 것을 보냈습니다. 이것은 버그입니다 — 보고해주세요.',
     auth: '세션이 만료되었습니다. 다시 로그인하세요.',
     unknown: '문제가 발생했습니다. 다시 시도하세요.',
+  },
+  error: {
+    title: '이 페이지에서 오류가 발생했습니다',
+    message: '세부 정보: {message}',
+    retry: '다시 시도',
+    refresh: '페이지 새로고침',
   },
   notFound: {
     heading: '안개 속에서 길을 잃음',
@@ -183,6 +190,25 @@ export const ko: Catalog = {
     bought: '{item}을(를) {price} 골드에 구매했습니다.',
     empty: '검색과 일치하는 경매가 없습니다.',
     priceHistory: '가격 기록 (평균 즉시구매가)',
+    filter: {
+      category: '카테고리',
+      allCategories: '전체',
+      minPrice: '최저 가격',
+      maxPrice: '최고 가격',
+    },
+    sort: {
+      label: '정렬 기준',
+      priceAsc: '가격 낮은순',
+      priceDesc: '가격 높은순',
+      quantity: '수량 많은순',
+      timeRemaining: '종료 임박순',
+    },
+    pagination: {
+      page: '{total} 페이지 중 {current} 페이지',
+      prev: '이전',
+      next: '다음',
+      showing: '{total}개 중 {start}–{end}개 표시',
+    },
   },
   feed: {
     filter: {

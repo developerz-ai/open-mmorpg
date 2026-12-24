@@ -17,6 +17,7 @@ export const ar: Catalog = {
     downloads: 'التنزيلات',
     armory: 'مخزن الأسلحة',
     auction: 'بيت المزاد',
+    cashShop: 'المتجر',
     feed: 'تغذية العالم',
     login: 'تسجيل الدخول',
     register: 'إنشاء حساب',
@@ -62,6 +63,12 @@ export const ar: Catalog = {
     validation: 'أرسلت المملكة شيئًا غير متوقع. هذا خطأ — يرجى الإبلاغ عنه.',
     auth: 'انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.',
     unknown: 'حدث خطأ ما. يرجى المحاولة مرة أخرى.',
+  },
+  error: {
+    title: 'حدث خطأ في هذه الصفحة',
+    message: 'التفاصيل: {message}',
+    retry: 'إعادة المحاولة',
+    refresh: 'إعادة تحميل الصفحة',
   },
   notFound: {
     heading: 'ضائع في الضباب',
@@ -189,6 +196,25 @@ export const ar: Catalog = {
     bought: 'تم شراء {item} مقابل {price} ذهب.',
     empty: 'لا توجد قوائم تطابق بحثك.',
     priceHistory: 'سجل السعر (متوسط الشراء الفوري)',
+    filter: {
+      category: 'الفئة',
+      allCategories: 'الكل',
+      minPrice: 'أدنى سعر',
+      maxPrice: 'أعلى سعر',
+    },
+    sort: {
+      label: 'ترتيب حسب',
+      priceAsc: 'السعر: من الأقل إلى الأعلى',
+      priceDesc: 'السعر: من الأعلى إلى الأقل',
+      quantity: 'الكمية: الأكثر أولاً',
+      timeRemaining: 'تنتهي قريبًا',
+    },
+    pagination: {
+      page: 'صفحة {current} من {total}',
+      prev: 'السابق',
+      next: 'التالي',
+      showing: 'عرض {start}–{end} من {total}',
+    },
   },
   feed: {
     filter: {
