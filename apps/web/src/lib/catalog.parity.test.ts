@@ -62,7 +62,9 @@ describe('catalog parity', () => {
     const asked = readdirSync(src, { recursive: true })
       .map(String)
       .filter((file) => /\.tsx?$/.test(file) && !file.includes('.test.'))
-      .flatMap((file) => [...readFileSync(join(src, file), 'utf8').matchAll(/\bt\(\s*'(\w+(?:\.\w+)+)'/g)])
+      .flatMap((file) => [
+        ...readFileSync(join(src, file), 'utf8').matchAll(/\bt\(\s*'(\w+(?:\.\w+)+)'/g),
+      ])
       .map((match) => match[1] as string);
     expect(asked.length).toBeGreaterThan(100);
     expect(asked.filter((key) => !(key in reference))).toEqual([]);
