@@ -23,7 +23,7 @@ export interface SEOProps {
   twitterCard?: 'summary' | 'summary_large_image' | 'app' | 'player';
 }
 
-const SITE_NAME = 'Open MMORPG';
+const SITE_NAME = config.brand.realmName;
 const DEFAULT_DESCRIPTION = t('seo.defaultDescription');
 
 /**

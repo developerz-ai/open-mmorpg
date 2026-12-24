@@ -17,7 +17,8 @@ test.describe('visual regression', () => {
   test('home page - brand, realm status, and navigation', async ({ page }) => {
     await page.goto('/');
     // Wait for realm status / brand content to render
-    await expect(page.getByRole('navigation')).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Home' })).toBeVisible();
+    await expect(page.getByText('Online', { exact: true })).toBeVisible();
     await expect(page).toHaveScreenshot('home.png', {
       fullPage: true,
       maxDiffPixels: 100,

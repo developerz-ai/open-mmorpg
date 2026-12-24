@@ -116,5 +116,14 @@ jobs:
         run: bun run --filter @omm/web test:e2e
       - name: browser tests (cash shop on)
         run: bun run --filter @omm/web test:e2e:shop
+      # Screenshot diffs and retry traces: a failed visual comparison cannot be read from the log.
+      - name: upload browser failures
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: playwright-artifacts
+          path: apps/web/test-results
+          if-no-files-found: ignore
+          retention-days: 7
       - name: build web
         run: bun run --filter @omm/web build
