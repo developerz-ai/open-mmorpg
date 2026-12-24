@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { type Catalog, createTranslator, flatten, LOCALES, type Locale } from '@omm/i18n';
 import { ar } from './catalog.ar.ts';
 import { de } from './catalog.de.ts';
@@ -51,6 +53,21 @@ describe('catalog parity', () => {
 
   test('every locale the app offers has a catalog behind it', () => {
     for (const locale of LOCALES) expect(CATALOGS[locale]).toBeDefined();
+  });
+
+  test('English carries every key the app asks for', () => {
+    // Parity alone compares catalogs with each other: the auction filters and the error page were
+    // missing from all of them, so every locale agreed and every visitor read `⟦auction.sort.label⟧`.
+    const src = join(import.meta.dir, '..');
+    const asked = readdirSync(src, { recursive: true })
+      .map(String)
+      .filter((file) => /\.tsx?$/.test(file) && !file.includes('.test.'))
+      .flatMap((file) => [
+        ...readFileSync(join(src, file), 'utf8').matchAll(/\bt\(\s*'(\w+(?:\.\w+)+)'/g),
+      ])
+      .map((match) => match[1] as string);
+    expect(asked.length).toBeGreaterThan(100);
+    expect(asked.filter((key) => !(key in reference))).toEqual([]);
   });
 
   for (const locale of LOCALES) {

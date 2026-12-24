@@ -24,6 +24,7 @@ export const en: Catalog = {
     downloads: 'Downloads',
     armory: 'Armory',
     auction: 'Auction house',
+    cashShop: 'Cash Shop',
     feed: 'World feed',
     login: 'Log in',
     register: 'Create account',
@@ -68,6 +69,12 @@ export const en: Catalog = {
     validation: 'The realm sent something unexpected. This is a bug — please report it.',
     auth: 'Your session has expired. Please log in again.',
     unknown: 'Something went wrong. Please try again.',
+  },
+  error: {
+    title: 'This page hit an error',
+    message: 'Details: {message}',
+    retry: 'Try again',
+    refresh: 'Reload the page',
   },
   notFound: {
     heading: 'Lost in the mists',
@@ -189,6 +196,25 @@ export const en: Catalog = {
     bought: 'Purchased {item} for {price} gold.',
     empty: 'No listings match your search.',
     priceHistory: 'Price history (avg buyout)',
+    filter: {
+      category: 'Category',
+      allCategories: 'All',
+      minPrice: 'Min price',
+      maxPrice: 'Max price',
+    },
+    sort: {
+      label: 'Sort by',
+      priceAsc: 'Price: low to high',
+      priceDesc: 'Price: high to low',
+      quantity: 'Quantity: most first',
+      timeRemaining: 'Ending soonest',
+    },
+    pagination: {
+      page: 'Page {current} of {total}',
+      prev: 'Previous',
+      next: 'Next',
+      showing: 'Showing {start}–{end} of {total}',
+    },
   },
   feed: {
     heading: 'World feed',

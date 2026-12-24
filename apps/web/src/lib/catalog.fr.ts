@@ -17,6 +17,7 @@ export const fr: Catalog = {
     downloads: 'Téléchargements',
     armory: 'Armurerie',
     auction: 'Hôtel des ventes',
+    cashShop: 'Boutique',
     feed: 'Flux du monde',
     login: 'Se connecter',
     register: 'Créer un compte',
@@ -62,6 +63,12 @@ export const fr: Catalog = {
       "Le royaume a envoyé quelque chose d'inattendu. C'est un bug — veuillez le signaler.",
     auth: 'Votre session a expiré. Veuillez vous reconnecter.',
     unknown: 'Un problème est survenu. Veuillez réessayer.',
+  },
+  error: {
+    title: 'Cette page a rencontré une erreur',
+    message: 'Détails : {message}',
+    retry: 'Réessayer',
+    refresh: 'Recharger la page',
   },
   notFound: {
     heading: 'Perdu dans les brumes',
@@ -189,6 +196,25 @@ export const fr: Catalog = {
     bought: '{item} acheté pour {price} or.',
     empty: 'Aucune annonce ne correspond à votre recherche.',
     priceHistory: 'Historique des prix (moyenne achat immédiat)',
+    filter: {
+      category: 'Catégorie',
+      allCategories: 'Toutes',
+      minPrice: 'Prix min.',
+      maxPrice: 'Prix max.',
+    },
+    sort: {
+      label: 'Trier par',
+      priceAsc: 'Prix croissant',
+      priceDesc: 'Prix décroissant',
+      quantity: 'Quantité décroissante',
+      timeRemaining: 'Fin la plus proche',
+    },
+    pagination: {
+      page: 'Page {current} sur {total}',
+      prev: 'Précédent',
+      next: 'Suivant',
+      showing: 'Affichage de {start}–{end} sur {total}',
+    },
   },
   feed: {
     filter: {

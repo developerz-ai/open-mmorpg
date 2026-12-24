@@ -7,6 +7,7 @@ import { expect, test } from '@playwright/test';
  * - Fixed viewport (1280x800)
  * - Reduced motion disabled
  * - UTC timezone
+ * - Fixed clock (the feed prints relative times)
  * → playwright.config.ts
  *
  * Run: `bun run test:e2e visual.e2e.ts`
@@ -14,10 +15,13 @@ import { expect, test } from '@playwright/test';
  */
 
 test.describe('visual regression', () => {
+  test.beforeEach(({ page }) => page.clock.setFixedTime('2026-07-05T12:00:00Z'));
+
   test('home page - brand, realm status, and navigation', async ({ page }) => {
     await page.goto('/');
     // Wait for realm status / brand content to render
-    await expect(page.getByRole('navigation')).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Home' })).toBeVisible();
+    await expect(page.getByText('Online', { exact: true })).toBeVisible();
     await expect(page).toHaveScreenshot('home.png', {
       fullPage: true,
       maxDiffPixels: 100,
@@ -75,6 +79,7 @@ test.describe('visual regression', () => {
     // Wait for price chart card to appear with the chart
     await expect(page.getByText('Price history (avg buyout) — Thornbite Glaive')).toBeVisible();
     await expect(page).toHaveScreenshot('auction-chart.png', {
+      fullPage: true, // the chart sits below the listings, past the first screen
       maxDiffPixels: 100,
     });
   });

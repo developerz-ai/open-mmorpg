@@ -17,6 +17,7 @@ export const pt: Catalog = {
     downloads: 'Downloads',
     armory: 'Arsenal',
     auction: 'Casa de leilões',
+    cashShop: 'Loja',
     feed: 'Feed do mundo',
     login: 'Entrar',
     register: 'Criar conta',
@@ -61,6 +62,12 @@ export const pt: Catalog = {
     validation: 'O reino enviou algo inesperado. Isso é um bug — por favor, relate-o.',
     auth: 'Sua sessão expirou. Por favor, entre novamente.',
     unknown: 'Algo deu errado. Por favor, tente novamente.',
+  },
+  error: {
+    title: 'Esta página encontrou um erro',
+    message: 'Detalhes: {message}',
+    retry: 'Tentar novamente',
+    refresh: 'Recarregar a página',
   },
   notFound: {
     heading: 'Perdido nas brumas',
@@ -182,6 +189,25 @@ export const pt: Catalog = {
     bought: '{item} comprado por {price} ouro.',
     empty: 'Nenhuma listagem corresponde à sua busca.',
     priceHistory: 'Histórico de preços (média de compra)',
+    filter: {
+      category: 'Categoria',
+      allCategories: 'Todas',
+      minPrice: 'Preço mínimo',
+      maxPrice: 'Preço máximo',
+    },
+    sort: {
+      label: 'Ordenar por',
+      priceAsc: 'Preço: menor para maior',
+      priceDesc: 'Preço: maior para menor',
+      quantity: 'Quantidade: maior primeiro',
+      timeRemaining: 'A terminar primeiro',
+    },
+    pagination: {
+      page: 'Página {current} de {total}',
+      prev: 'Anterior',
+      next: 'Seguinte',
+      showing: 'A mostrar {start}–{end} de {total}',
+    },
   },
   feed: {
     filter: {

@@ -17,6 +17,7 @@ export const pl: Catalog = {
     downloads: 'Pobieranie',
     armory: 'Zbrojownia',
     auction: 'Dom aukcyjny',
+    cashShop: 'Sklep',
     feed: 'Kanał świata',
     login: 'Zaloguj',
     register: 'Utwórz konto',
@@ -61,6 +62,12 @@ export const pl: Catalog = {
     validation: 'Królestwo wysłało coś nieoczekiwanego. To jest błąd — proszę zgłoś to.',
     auth: 'Twoja sesja wygasła. Proszę zaloguj się ponownie.',
     unknown: 'Coś poszło nie tak. Proszę spróbuj ponownie.',
+  },
+  error: {
+    title: 'Na tej stronie wystąpił błąd',
+    message: 'Szczegóły: {message}',
+    retry: 'Spróbuj ponownie',
+    refresh: 'Odśwież stronę',
   },
   notFound: {
     heading: 'Zagubiony w mgłach',
@@ -188,6 +195,25 @@ export const pl: Catalog = {
     bought: '{item} kupiony za {price} złota.',
     empty: 'Brak ofert pasujących do wyszukiwania.',
     priceHistory: 'Historia cen (średnia kup teraz)',
+    filter: {
+      category: 'Kategoria',
+      allCategories: 'Wszystkie',
+      minPrice: 'Cena minimalna',
+      maxPrice: 'Cena maksymalna',
+    },
+    sort: {
+      label: 'Sortuj według',
+      priceAsc: 'Cena: od najniższej',
+      priceDesc: 'Cena: od najwyższej',
+      quantity: 'Ilość: od największej',
+      timeRemaining: 'Kończące się najwcześniej',
+    },
+    pagination: {
+      page: 'Strona {current} z {total}',
+      prev: 'Poprzednia',
+      next: 'Następna',
+      showing: 'Wyświetlono {start}–{end} z {total}',
+    },
   },
   feed: {
     filter: {

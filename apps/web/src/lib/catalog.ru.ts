@@ -17,6 +17,7 @@ export const ru: Catalog = {
     downloads: 'Загрузки',
     armory: 'Оружейная',
     auction: 'Аукционный дом',
+    cashShop: 'Магазин',
     feed: 'Мировая лента',
     login: 'Войти',
     register: 'Создать аккаунт',
@@ -61,6 +62,12 @@ export const ru: Catalog = {
     validation: 'Царство отправило что-то неожиданное. Это ошибка — пожалуйста, сообщите об этом.',
     auth: 'Ваша сессия истекла. Пожалуйста, войдите снова.',
     unknown: 'Что-то пошло не так. Пожалуйста, попробуйте еще раз.',
+  },
+  error: {
+    title: 'На этой странице произошла ошибка',
+    message: 'Подробности: {message}',
+    retry: 'Повторить',
+    refresh: 'Перезагрузить страницу',
   },
   notFound: {
     heading: 'Потерян в тумане',
@@ -188,6 +195,25 @@ export const ru: Catalog = {
     bought: '{item} куплен за {price} золота.',
     empty: 'Нет лотов, соответствующих поиску.',
     priceHistory: 'История цен (средний выкуп)',
+    filter: {
+      category: 'Категория',
+      allCategories: 'Все',
+      minPrice: 'Мин. цена',
+      maxPrice: 'Макс. цена',
+    },
+    sort: {
+      label: 'Сортировка',
+      priceAsc: 'Цена: по возрастанию',
+      priceDesc: 'Цена: по убыванию',
+      quantity: 'Количество: по убыванию',
+      timeRemaining: 'Скоро завершатся',
+    },
+    pagination: {
+      page: 'Страница {current} из {total}',
+      prev: 'Назад',
+      next: 'Вперёд',
+      showing: 'Показано {start}–{end} из {total}',
+    },
   },
   feed: {
     filter: {

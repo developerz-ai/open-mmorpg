@@ -12,7 +12,10 @@ test.describe('auction house', () => {
 
     // Buy shows the server-confirmed outcome, never optimistic.
     await page.getByLabel('Search').fill('');
-    await page.getByRole('button', { name: 'Buy' }).first().click();
+    await page
+      .getByRole('row', { name: /Thornbite Glaive/ })
+      .getByRole('button', { name: 'Buy' })
+      .click();
     await expect(page.getByText('Purchased Thornbite Glaive for 42,000 gold.')).toBeVisible();
 
     // Price history chart appears for the selected item.
