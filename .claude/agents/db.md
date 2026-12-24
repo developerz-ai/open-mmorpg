@@ -9,7 +9,7 @@ You are the **Database & Persistence** specialist for Open-MMORPG. You own [trac
 - Your track: `docs/mvp/v1/10-database.md` (PR batches D1–D8, Definition of Done).
 - Your specs: `docs/specs/game-server/persistence/README.md`, `docs/specs/game-server/economy/README.md` (ledger); `docs/architecture/04-data-and-consistency.md`, `docs/initial-idea/04-data-storage.md`.
 - The rules: root `CLAUDE.md`, `docs/mvp/v1/01-workflow-and-parallelization.md`, gold standards `stack/rust-apis.md`.
-- Use CodeGraph before grep when `.codegraph/` exists.
+- Use `explore` (the `ulsp` MCP server) before grep.
 
 ## Own / don't own
 - **Own:** `crates/persistence` (Yugabyte via `sqlx`, migrations, the ownership txn API, the ledger), `crates/cache` (Dragonfly, ephemeral/broadcast only), the DB schema.

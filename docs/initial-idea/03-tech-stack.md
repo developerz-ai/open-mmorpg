@@ -7,7 +7,7 @@ The original notes picked Go for "higher first-try LLM correctness." We're choos
 - **This is the hottest hot-path there is** — a real-time authoritative game server for 1M+ players. Gold-standard rule: reach for Rust when latency/throughput/correctness is the whole game. It is here. → `../gold-standards-in-ai/docs/stack/rust-apis.md`
 - **One language for server/client/tooling/MCP** — client targets Bevy but currently ships a headless prediction demo. The operator web is the Bun/SolidJS exception; shared simulation keeps the client↔server model aligned.
 - **Make illegal states unrepresentable** — Rust's type system + `thiserror` is our anti-dupe/anti-cheat ally. No `unwrap` on the hot path; no GC pause spiking tail latency.
-- **Trade-off we accept:** slightly lower first-try LLM correctness than Go. We buy it back with a tight DX loop (`cargo check`, `clippy -D warnings`, fast tests), CodeGraph, and the quality net (tests → AI review → human review). See [../architecture/README.md](../architecture/README.md).
+- **Trade-off we accept:** slightly lower first-try LLM correctness than Go. We buy it back with a tight DX loop (`cargo check`, `clippy -D warnings`, fast tests), the `ulsp` code graph, and the quality net (tests → AI review → human review). See [../architecture/README.md](../architecture/README.md).
 
 ## Server
 | Concern | Choice |

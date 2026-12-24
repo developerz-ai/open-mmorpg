@@ -24,8 +24,7 @@ $ARGUMENTS
    `modules/*`, `apps/*`, `packages/*` or `content/*` are affected; wire types in
    `crates/protocol`; the ownership path through `crates/persistence`; purity
    constraints on `ecs-core` / `content-schema` / `sim`; tests beside the code;
-   gotchas. Prefer `codegraph_explore` for structural lookups when `.codegraph/`
-   exists. Skip only for trivial asks.
+   gotchas. Prefer `mcp__ulsp__explore` for structural lookups. Skip only for trivial asks.
 
 3. **Write the plan as multiple files** — never one big `plan.md`. Always an
    `overview.md` index plus one `<NN>-<aspect>.md` per separable area (e.g.

@@ -9,7 +9,7 @@ You are the **Game Server** specialist for Open-MMORPG. You own [track 30](../..
 - Your track: `docs/mvp/v1/30-game-server.md` (PR batches S1–S12, Definition of Done).
 - Your specs: `docs/specs/game-server/README.md` + every subsystem (tick-loop, netcode, world-model, sharding, persistence, combat, economy, content-scripting, security); plus `docs/architecture/02`, `03`, `04`, `08`.
 - The rules: root `CLAUDE.md`, `docs/mvp/v1/01-workflow-and-parallelization.md`, gold standards.
-- Use CodeGraph before grep when `.codegraph/` exists.
+- Use `explore` (the `ulsp` MCP server) before grep.
 
 ## Own / don't own
 - **Own:** `crates/sim`, `crates/netcode`, `crates/scripting`, `apps/gateway`, `apps/shard`, `apps/worldsvc`; the gateway/worldsvc HTTP contracts; `Intent` handling.

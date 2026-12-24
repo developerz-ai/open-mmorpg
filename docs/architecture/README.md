@@ -34,7 +34,7 @@
 - **Low undefined behavior** — typed errors (`thiserror`), no `unwrap` on hot paths, make illegal states unrepresentable.
 - **SOLID/SRP** — Rust files ≤300 LOC, one crate = one reason to change.
 - **Tests always** — unit for pure logic, integration via testcontainers, `proptest` for invariants (inventory conservation, ledger correctness).
-- **Fast inner loop** — `cargo check`/`nextest`/`clippy` gate; CodeGraph for structure.
+- **Fast inner loop** — `cargo check`/`nextest`/`clippy` gate; `ulsp` for structure.
 
 ## How to extend this folder
 New cross-cutting decision → add an ADR under `decisions/NNN-<slug>.md`, link it here. Never edit a shipped decision's meaning silently — supersede it.

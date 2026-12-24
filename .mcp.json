@@ -8,9 +8,9 @@
         "OPENAI_BASE_URL": "${UI_DEBUGGER_BASE_URL:-https://openrouter.ai/api/v1}"
       }
     },
-    "codegraph": {
+    "ulsp": {
       "type": "stdio",
-      "command": "codegraph",
+      "command": "ulsp",
       "args": ["serve", "--mcp"]
     }
   }
