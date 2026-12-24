@@ -1,15 +1,9 @@
 #!/usr/bin/env bun
 /**
  * bin/check — the local gate. Mirrors the ci.yml rust/web jobs and
- * content-validation.yml; the web job is the base four (lint, typecheck,
- * bun test, build). The ci.yml rust-integration job (live database) is
- * CI-only and deliberately not part of this gate.
- *
- * E2E is CI-ready but NOT CI-enforced: the web job has no Playwright steps
- * (a platform PR cannot add run: steps). Run the browser suites locally —
- * bin/test-e2e (default mode) plus bun run --filter @omm/web test:e2e:shop
- * (cash-shop enabled); bin/setup installs Chromium. CI enforcement awaits
- * an authorized workflow change.
+ * content-validation.yml, less two CI-only parts: the rust-integration job (live
+ * database) and the web job's browser specs. Run those with bin/test-e2e and
+ * bun run --filter @omm/web test:e2e:shop; bin/setup installs Chromium.
  *
  * Local green is NOT evidence of a GitHub Actions run — CI is the source of
  * truth for merge status.

@@ -71,7 +71,7 @@ bun run --filter @omm/web test       # web tests
 
 `bin/setup` attempts to start Yugabyte + Dragonfly when Docker is available; it does not run migrations. `bin/dev` accepts `gateway`, `shard`, `worldsvc`, `client`, `web`, or `all`. Rust targets use `cargo run`, without automatic reload; the web target uses its dev server.
 
-`bin/check` is the local gate: Rust fmt, all-feature clippy/tests, content validation and content-schema benchmark compilation (not execution), plus web lint/typecheck/Bun tests/build. It does not run Playwright browser tests, and no committed Git hook setup invokes it. CI runs its own workflow commands and additionally runs live-Postgres integration tests; a green local gate is not proof that CI passed.
+`bin/check` is the local gate: Rust fmt, all-feature clippy/tests, content validation and content-schema benchmark compilation (not execution), plus web lint/typecheck/Bun tests/build. It does not run Playwright browser tests, and no committed Git hook setup invokes it. CI runs its own workflow commands and additionally runs live-Postgres integration tests and every Playwright spec (`apps/web/e2e`); a green local gate is not proof that CI passed.
 
 ## Clone setup (AI agents — read on a fresh checkout)
 Local agent tooling is **git-ignored** (per-developer, regenerated — never committed). After `git clone`, bootstrap it yourself; a fresh tree won't have it:
