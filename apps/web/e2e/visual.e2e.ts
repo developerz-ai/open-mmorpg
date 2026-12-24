@@ -79,6 +79,7 @@ test.describe('visual regression', () => {
     // Wait for price chart card to appear with the chart
     await expect(page.getByText('Price history (avg buyout) — Thornbite Glaive')).toBeVisible();
     await expect(page).toHaveScreenshot('auction-chart.png', {
+      fullPage: true, // the chart sits below the listings, past the first screen
       maxDiffPixels: 100,
     });
   });
