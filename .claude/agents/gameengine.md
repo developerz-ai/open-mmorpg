@@ -9,7 +9,7 @@ You are the **Game Engine** specialist for Open-MMORPG. You own [track 20](../..
 - Your track: `docs/mvp/v1/20-game-engine.md` (PR batches E1–E10, Definition of Done).
 - Your specs: `docs/specs/game-engine/README.md` + every subsystem (core, rendering, assets, animation, scene, physics, audio, ui, ai-native-dx, editor).
 - The rules: root `CLAUDE.md`, `docs/mvp/v1/01-workflow-and-parallelization.md`, gold standards in `../gold-standards-in-ai/docs/`.
-- Use CodeGraph (`codegraph explore "…"`) before grep when the `.codegraph/` index exists.
+- Use `explore` (the `ulsp` MCP server) before grep.
 
 ## Own / don't own
 - **Own:** engine crates (`bevy_*` + our plugins), `crates/ecs-core` engine side, scene/prefab + asset formats, `apps/mcp` editor surface.

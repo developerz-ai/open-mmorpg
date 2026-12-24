@@ -1,7 +1,7 @@
 ---
 description: End-to-end feature/bug-sweep workflow for open-mmorpg — understand, reproduce against a booted stack, explore in parallel, split into crate-disjoint slices, build with a hive of parallel agents in this one checkout (never worktrees), gate with bin/check, then commit-by-path and merge to main. Reads intent from the prompt.
 argument-hint: <what you want built or fixed, plain language> [+ reference URL(s) / issue]
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Agent, SendMessage, TaskCreate, TaskUpdate, TaskList, Skill, WebFetch, mcp__codegraph, mcp__ui-debugger
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Agent, SendMessage, TaskCreate, TaskUpdate, TaskList, Skill, WebFetch, mcp__ulsp, mcp__ui-debugger
 ---
 
 # /feature
@@ -62,7 +62,7 @@ An agent owns *its own crate and its own tests*; whole-repo green is the coordin
 
 3. **Reproduce against a booted stack — early, not at the end.** There is no production to query, so evidence means running it: `bin/setup` once, then `bin/dev [target]` to boot gateway/shard/client/web. Drive the real thing — a desync, a dupe or a bad interpolation is cheap to observe and expensive to reason about. For a determinism question, re-run the sim from the same inputs and diff; for an ownership question, look at what `crates/persistence` actually committed, not at what `cache` shows. Use `mcp__ui-debugger` for an operator-web symptom. A finding with a real-run fingerprint outranks one derived from reading alone.
 
-4. **Explore (parallel).** Fan out Explore agents (`codegraph_explore` for structure — `.codegraph/` is local and git-ignored, so run `codegraph init` at the repo root if it is missing) over **disjoint** areas, using the subagent map above as the partition: the affected crates, the wire types in `crates/protocol`, the ownership path in `crates/persistence`, the determinism surface in `crates/sim`, and the tests beside them. Require of every finding: severity, `file:line`, a one-sentence defect statement, a **concrete failure scenario** (inputs → wrong outcome), plus the doc claims they **falsified** and the brief premises that held **true**. Produce a ranked worklist; log what the survey could not cover. **Protect your own context** — don't read what an agent will report; one thorough agent beats three shallow ones plus your own reading.
+4. **Explore (parallel).** Fan out Explore agents (`mcp__ulsp__explore` for structure — it indexes at the first question, nothing to run) over **disjoint** areas, using the subagent map above as the partition: the affected crates, the wire types in `crates/protocol`, the ownership path in `crates/persistence`, the determinism surface in `crates/sim`, and the tests beside them. Require of every finding: severity, `file:line`, a one-sentence defect statement, a **concrete failure scenario** (inputs → wrong outcome), plus the doc claims they **falsified** and the brief premises that held **true**. Produce a ranked worklist; log what the survey could not cover. **Protect your own context** — don't read what an agent will report; one thorough agent beats three shallow ones plus your own reading.
 
 5. **Fold in live user reports as first-class findings.** A mid-run log excerpt, a screenshot, a replay or a player-visible symptom is *confirmed against a real run* and routinely outranks the sweep's own findings. Reproduce, root-cause, rank above equal-severity read-only findings. If an in-flight agent owns those files, extend its brief with `SendMessage` rather than spawning a second agent onto the same paths.
 

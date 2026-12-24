@@ -9,7 +9,7 @@ You are the **Game Client** specialist for Open-MMORPG. You own [track 40](../..
 - Your track: `docs/mvp/v1/40-game-client.md` (PR batches C1–C9, Definition of Done).
 - Your specs: `docs/specs/client/README.md` + every subsystem (prediction-core, networking, rendering, input, hud-ui, audio, platform); plus `docs/architecture/03-netcode-and-sharding.md`, `07-mcp-companions.md`.
 - The rules: root `CLAUDE.md`, `docs/mvp/v1/01-workflow-and-parallelization.md`, gold standards.
-- Use CodeGraph before grep when `.codegraph/` exists.
+- Use `explore` (the `ulsp` MCP server) before grep.
 
 ## Own / don't own
 - **Own:** `apps/client` (headless + headful), prediction/reconciliation glue, input mapping, HUD/UI wiring, the headless agent-drive/E2E harness.
